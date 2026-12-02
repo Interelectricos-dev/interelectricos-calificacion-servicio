@@ -5,6 +5,19 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ---
 
+## [2.3.0] - 2026-12-02
+### Agregado
+* **Exportación de Fichas QR en PNG de Alta Resolución (300 DPI) y Lotes ZIP:**
+  * Generador cliente en HTML5 Canvas (`src/lib/utils/qr-export.ts`) que produce imágenes PNG nítidas de `1063 × 1300 px` (equivalentes a `9 × 11 cm` a 300 DPI) con opción de incluir u omitir el borde punteado de corte.
+  * Empaquetador `.zip` estándar sin dependencias externas (`src/lib/utils/zip.ts`) para descargar múltiples fichas seleccionadas como imágenes PNG individuales dentro de un único archivo comprimido.
+  * Botón de descarga individual PNG en cada tarjeta de `/qr` y dentro del modal rápido en `/asesores`.
+
+### Mejorado
+* **Estandarización de Impresión Vertical de Fichas QR (`9 × 11 cm`):**
+  * Configuración fija de hoja vertical (`@page { size: letter portrait; margin: 10mm; }`) con tamaño físico único (`90 × 110 mm`, QR de `66 × 66 mm`) y paginación estricta de máximo 4 fichas por hoja (2 × 2), garantizando uniformidad exacta entre impresiones individuales y grupales.
+
+---
+
 ## [2.2.0] - 2026-12-02
 ### Agregado
 * **Soporte para Puntos de Atención y Ventanilla de Entregas:**
