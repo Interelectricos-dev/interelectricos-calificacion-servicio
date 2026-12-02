@@ -40,6 +40,7 @@ export default function QrCenterPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [exportFormat, setExportFormat] = useState<QrExportFormat>('card-9x11');
   const [includeBorderOnExport, setIncludeBorderOnExport] = useState(true);
+  const [includeStickerHeader, setIncludeStickerHeader] = useState(true);
   const [isExportingBatch, setIsExportingBatch] = useState(false);
   const [exportingSingleId, setExportingSingleId] = useState<string | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -120,6 +121,7 @@ export default function QrCenterPage() {
         asesor,
         svgElement: svgEl,
         includeDashedBorder: includeBorderOnExport,
+        includeStickerHeader,
         format: exportFormat,
       });
     } catch (err) {
@@ -143,7 +145,7 @@ export default function QrCenterPage() {
 
     setIsExportingBatch(true);
     try {
-      await downloadQrBatchZip(items, includeBorderOnExport, exportFormat);
+      await downloadQrBatchZip(items, includeBorderOnExport, exportFormat, includeStickerHeader);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo generar el archivo comprimido.');
     } finally {
@@ -161,7 +163,7 @@ export default function QrCenterPage() {
         <style>{`
           @media print {
             @page {
-              size: 62mm 66mm;
+              size: 62mm ${includeStickerHeader ? '95mm' : '66mm'};
               margin: 0mm;
             }
           }
@@ -265,7 +267,7 @@ export default function QrCenterPage() {
             }`}
           >
             <Sticker className="w-4 h-4" />
-            <span>Pegatina Solo QR (Rollo 62 mm)</span>
+            <span>Pegatina Térmica (Rollo 62 mm)</span>
           </button>
         </div>
 
@@ -348,8 +350,8 @@ export default function QrCenterPage() {
             )}
           </div>
 
-          {/* Toggle de borde punteado (solo aplica a Ficha Carta) */}
-          {!isStickerMode && (
+          {/* Toggle específico según el modo */}
+          {!isStickerMode ? (
             <label className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer select-none hover:border-slate-300 transition shrink-0">
               <input
                 type="checkbox"
@@ -362,6 +364,21 @@ export default function QrCenterPage() {
                 <span className="text-[10px] text-slate-400">Guía de corte para papel</span>
               </div>
             </label>
+          ) : (
+            <label className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer select-none hover:border-slate-300 transition shrink-0">
+              <input
+                type="checkbox"
+                checked={includeStickerHeader}
+                onChange={(e) => setIncludeStickerHeader(e.target.checked)}
+                className="w-4 h-4 accent-slate-900 rounded cursor-pointer"
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="text-xs font-bold text-slate-800">Incluir logo B/N y pregunta</span>
+                <span className="text-[10px] text-slate-400">
+                  {includeStickerHeader ? 'Alto 9.5 cm (recomendado)' : 'Solo QR + ID (alto 6.6 cm)'}
+                </span>
+              </div>
+            </label>
           )}
 
           {/* Especificación Fija de Impresión */}
@@ -369,11 +386,15 @@ export default function QrCenterPage() {
             <Ruler className="w-4 h-4 text-slate-700 shrink-0" />
             <div className="flex flex-col leading-tight">
               <span className="text-xs font-black text-slate-900">
-                {isStickerMode ? 'Rollo 62 mm · 6.2 × 6.6 cm' : 'Estándar: 9 × 11 cm'}
+                {isStickerMode
+                  ? includeStickerHeader
+                    ? 'Rollo 62 mm · 6.2 × 9.5 cm'
+                    : 'Rollo 62 mm · 6.2 × 6.6 cm'
+                  : 'Estándar: 9 × 11 cm'}
               </span>
               <span className="text-[10px] text-slate-600">
                 {isStickerMode
-                  ? `QR 54 mm + ID en negro puro · ${asesoresToPrint.length} etiqueta${asesoresToPrint.length !== 1 ? 's' : ''}`
+                  ? `QR 54 mm en negro puro · ${asesoresToPrint.length} etiqueta${asesoresToPrint.length !== 1 ? 's' : ''}`
                   : `Vertical · Máx. 4 por hoja (${printPages.length} ${printPages.length === 1 ? 'hoja' : 'hojas'})`}
               </span>
             </div>
@@ -390,19 +411,45 @@ export default function QrCenterPage() {
             </p>
           </div>
         ) : isStickerMode ? (
-          /* MODO PEGATINA 62mm: Solo QR (54mm) + ID en negro puro, 1 etiqueta por corte al imprimir */
+          /* MODO PEGATINA 62mm: Logo B/N + Pregunta opcional + QR (54mm) + ID en negro puro */
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print:block">
             {asesoresToPrint.map((asesor) => {
+              const isPunto = asesor.tipo === 'punto_atencion';
               const qrUrl = `${baseUrl}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}`;
               const isDownloadingThis = exportingSingleId === asesor.id;
 
               return (
                 <div
                   key={asesor.id}
-                  className="w-full flex flex-col items-center gap-2 print:w-[62mm] print:h-[66mm] print:gap-0 print:break-after-page last:print:break-after-auto print:break-inside-avoid"
+                  className={`w-full flex flex-col items-center gap-2 print:w-[62mm] print:gap-0 print:break-after-page last:print:break-after-auto print:break-inside-avoid ${
+                    includeStickerHeader ? 'print:h-[95mm]' : 'print:h-[66mm]'
+                  }`}
                 >
-                  {/* Etiqueta 62mm x 66mm */}
-                  <div className="w-full max-w-[234px] print:max-w-none print:w-[62mm] print:h-[66mm] bg-white rounded-2xl print:rounded-none border border-slate-300 print:border-0 p-3 print:px-[4mm] print:py-[3mm] flex flex-col items-center justify-center gap-2 print:gap-[1.5mm] text-center shadow-xs print:shadow-none box-border">
+                  {/* Etiqueta 62mm x 95mm (con logo B/N y pregunta) o 62mm x 66mm (solo QR) */}
+                  <div
+                    className={`w-full max-w-[234px] print:max-w-none print:w-[62mm] bg-white rounded-2xl print:rounded-none border border-slate-300 print:border-0 p-3 print:px-[4mm] print:py-[3mm] flex flex-col items-center justify-center text-center shadow-xs print:shadow-none box-border ${
+                      includeStickerHeader
+                        ? 'gap-2 print:gap-[2mm] print:h-[95mm]'
+                        : 'gap-2 print:gap-[1.5mm] print:h-[66mm]'
+                    }`}
+                  >
+                    {includeStickerHeader && (
+                      <div className="flex flex-col items-center w-full">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/logo-interelectricos-bw.png"
+                          alt={ENV.companyName}
+                          className="w-[204px] print:w-[54mm] h-auto object-contain mb-1.5 print:mb-[1.5mm]"
+                        />
+                        <h3 className="font-black text-black tracking-tight leading-tight text-[13px] print:text-[10.5pt]">
+                          {isPunto ? '¿Cómo fue tu entrega hoy?' : '¿Cómo fue tu atención hoy?'}
+                        </h3>
+                        <p className="text-black font-bold leading-tight text-[10px] mt-0.5 print:text-[7.5pt] print:mt-[0.5mm]">
+                          Escanea con tu celular y califica
+                        </p>
+                      </div>
+                    )}
+
                     <QRCodeSVG
                       ref={(el) => {
                         svgRefs.current[asesor.id] = el;

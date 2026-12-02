@@ -15,6 +15,7 @@ interface QuickQrModalProps {
 export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
   const [origin, setOrigin] = useState('');
   const [format, setFormat] = useState<QrExportFormat>('card-9x11');
+  const [includeStickerHeader, setIncludeStickerHeader] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -43,6 +44,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         asesor,
         svgElement: svgRef.current,
         includeDashedBorder: true,
+        includeStickerHeader,
         format,
       });
     } catch (err) {
@@ -58,18 +60,20 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         <style>{`
           @media print {
             @page {
-              size: 62mm 66mm;
+              size: 62mm ${includeStickerHeader ? '95mm' : '66mm'};
               margin: 0mm;
             }
           }
         `}</style>
       )}
 
-      {/* Tarjeta / Ficha Física (90x110mm en Carta o 62x66mm en Rollo Térmico) */}
+      {/* Tarjeta / Ficha Física (90x110mm en Carta o 62x95mm / 62x66mm en Rollo Térmico) */}
       <div
         className={`w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center box-border print:shadow-none print:max-w-none print:mx-auto print:my-0 ${
           isStickerMode
-            ? 'print:border-0 print:rounded-none print:w-[62mm] print:h-[66mm] print:px-[4mm] print:py-[3mm] print:gap-[1.5mm]'
+            ? `print:border-0 print:rounded-none print:w-[62mm] print:px-[4mm] print:py-[3mm] ${
+                includeStickerHeader ? 'print:h-[95mm] print:gap-[2mm]' : 'print:h-[66mm] print:gap-[1.5mm]'
+              }`
             : 'print:border-2 print:border-dashed print:border-slate-500 print:rounded-2xl print:w-[90mm] print:h-[110mm] print:p-[3.5mm] print:gap-[2.5mm]'
         }`}
       >
@@ -114,22 +118,57 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
           </button>
         </div>
 
-        {/* Cabecera corporativa (oculta al imprimir en modo pegatina 62mm) */}
-        <div className={`flex flex-col items-center w-full ${isStickerMode ? 'print:hidden' : ''}`}>
+        {/* Opción de cabecera en Pegatina 62 mm (Oculta al imprimir) */}
+        {isStickerMode && (
+          <label className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl py-1.5 px-3 cursor-pointer select-none print:hidden">
+            <input
+              type="checkbox"
+              checked={includeStickerHeader}
+              onChange={(e) => setIncludeStickerHeader(e.target.checked)}
+              className="w-3.5 h-3.5 accent-slate-900 rounded cursor-pointer"
+            />
+            <span>Incluir logo B/N y pregunta (62 × 95 mm)</span>
+          </label>
+        )}
+
+        {/* Cabecera corporativa */}
+        <div
+          className={`flex flex-col items-center w-full ${
+            isStickerMode && !includeStickerHeader ? 'hidden' : ''
+          }`}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-interelectricos.png"
+            src={isStickerMode ? '/images/logo-interelectricos-bw.png' : '/images/logo-interelectricos.png'}
             alt={ENV.companyName}
-            className={`h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm] ${
-              isStickerMode ? 'hidden' : ''
-            }`}
+            className={
+              isStickerMode
+                ? 'w-[200px] print:w-[54mm] h-auto object-contain mb-1 print:mb-[1.5mm]'
+                : 'h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm]'
+            }
           />
-          <div className="hidden print:block">
-            <h3 className="font-black text-slate-900 text-[10.5pt] leading-tight">
-              {isPuntoAtencion ? '¿Cómo fue la entrega de tu pedido?' : '¿Cómo fue tu atención hoy?'}
-            </h3>
-            <p className="text-[7.5pt] text-slate-500 font-medium leading-tight mt-[0.5mm]">
+          <div className={isStickerMode ? 'block' : 'hidden print:block'}>
+            <h3
+              className={`font-black tracking-tight leading-tight ${
+                isStickerMode
+                  ? 'text-black text-[13px] print:text-[10.5pt]'
+                  : 'text-slate-900 text-[10.5pt]'
+              }`}
+            >
               {isPuntoAtencion
+                ? isStickerMode
+                  ? '¿Cómo fue tu entrega hoy?'
+                  : '¿Cómo fue la entrega de tu pedido?'
+                : '¿Cómo fue tu atención hoy?'}
+            </h3>
+            <p
+              className={`leading-tight mt-0.5 print:mt-[0.5mm] ${
+                isStickerMode
+                  ? 'text-black font-bold text-[10px] print:text-[7.5pt]'
+                  : 'text-slate-500 font-medium text-[7.5pt]'
+              }`}
+            >
+              {isPuntoAtencion && !isStickerMode
                 ? 'Escanea con tu celular y califica tu entrega'
                 : 'Escanea con tu celular y califica'}
             </p>

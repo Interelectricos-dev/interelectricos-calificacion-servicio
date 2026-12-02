@@ -6,10 +6,11 @@ import { createZipBlob, ZipFileEntry } from './zip';
  * Opera 100% en cliente mediante HTML5 Canvas y SVG vectorial para nitidez de imprenta.
  */
 
-const CARD_WIDTH = 1063;    // 9.0 cm @ 300 DPI
-const CARD_HEIGHT = 1300;   // 11.0 cm @ 300 DPI
-const STICKER_WIDTH = 732;  // 6.2 cm (62 mm) @ 300 DPI
-const STICKER_HEIGHT = 780; // 6.6 cm (66 mm) @ 300 DPI
+const CARD_WIDTH = 1063;          // 9.0 cm @ 300 DPI
+const CARD_HEIGHT = 1300;         // 11.0 cm @ 300 DPI
+const STICKER_WIDTH = 732;        // 6.2 cm (62 mm) @ 300 DPI
+const STICKER_HEIGHT_COMPACT = 780;  // 6.6 cm (66 mm) @ 300 DPI (solo QR + ID)
+const STICKER_HEIGHT_FULL = 1122;    // 9.5 cm (95 mm) @ 300 DPI (Logo B/N + Pregunta + QR + ID)
 
 export type QrExportFormat = 'card-9x11' | 'sticker-62mm';
 
@@ -18,6 +19,7 @@ export interface RenderQrCardOptions {
   svgElement: SVGSVGElement;
   format?: QrExportFormat;
   includeDashedBorder?: boolean;
+  includeStickerHeader?: boolean;
   logoSrc?: string;
 }
 
@@ -73,10 +75,12 @@ async function svgElementToImage(svgElement: SVGSVGElement, targetSize: number):
 export async function renderQrStickerToPngBlob({
   asesor,
   svgElement,
-}: Pick<RenderQrCardOptions, 'asesor' | 'svgElement'>): Promise<Blob> {
+  includeStickerHeader = true,
+}: Pick<RenderQrCardOptions, 'asesor' | 'svgElement' | 'includeStickerHeader'>): Promise<Blob> {
+  const height = includeStickerHeader ? STICKER_HEIGHT_FULL : STICKER_HEIGHT_COMPACT;
   const canvas = document.createElement('canvas');
   canvas.width = STICKER_WIDTH;
-  canvas.height = STICKER_HEIGHT;
+  canvas.height = height;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -85,13 +89,48 @@ export async function renderQrStickerToPngBlob({
 
   // Fondo blanco puro para impresión térmica
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, STICKER_WIDTH, STICKER_HEIGHT);
+  ctx.fillRect(0, 0, STICKER_WIDTH, height);
+
+  const qrSize = 638; // 54 mm @ 300 DPI
+  const qrX = Math.round((STICKER_WIDTH - qrSize) / 2); // ~47 px (~4 mm margen por lado)
+  let qrY = 34;
+
+  if (includeStickerHeader) {
+    // 1. Logo monocromático (blanco y negro puro, sin amarillo) a todo el ancho seguro (54mm)
+    try {
+      const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
+      const maxLogoW = 638;
+      const maxLogoH = 124;
+      const ratio = Math.min(maxLogoW / bwLogo.naturalWidth, maxLogoH / bwLogo.naturalHeight);
+      const drawW = bwLogo.naturalWidth * ratio;
+      const drawH = bwLogo.naturalHeight * ratio;
+      const drawX = (STICKER_WIDTH - drawW) / 2;
+      ctx.drawImage(bwLogo, drawX, 42, drawW, drawH);
+    } catch {
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 118);
+    }
+
+    const isPunto = asesor.tipo === 'punto_atencion';
+    const titleText = isPunto ? '¿Cómo fue tu entrega hoy?' : '¿Cómo fue tu atención hoy?';
+    const subtitleText = 'Escanea con tu celular y califica';
+
+    // 2. Pregunta principal y subtítulo en negro puro (#000000) de alto contraste
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#000000';
+    ctx.font = '900 45px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(titleText, STICKER_WIDTH / 2, 236);
+
+    ctx.font = '700 31px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(subtitleText, STICKER_WIDTH / 2, 288);
+
+    qrY = 334;
+  }
 
   // QR de 54mm x 54mm (638x638 px @ 300 DPI) con bordes nítidos sin suavizado gris
-  const qrSize = 638;
   const qrImg = await svgElementToImage(svgElement, qrSize);
-  const qrX = Math.round((STICKER_WIDTH - qrSize) / 2); // ~47px (~4mm margen por lado)
-  const qrY = 34;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
   ctx.imageSmoothingEnabled = true;
@@ -102,7 +141,7 @@ export async function renderQrStickerToPngBlob({
   ctx.textAlign = 'center';
   ctx.fillStyle = '#000000';
   ctx.font = `800 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-  ctx.fillText(label, STICKER_WIDTH / 2, 728);
+  ctx.fillText(label, STICKER_WIDTH / 2, includeStickerHeader ? 1044 : 728);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -120,10 +159,11 @@ export async function renderQrCardToPngBlob({
   svgElement,
   format = 'card-9x11',
   includeDashedBorder = true,
+  includeStickerHeader = true,
   logoSrc = '/images/logo-interelectricos.png',
 }: RenderQrCardOptions): Promise<Blob> {
   if (format === 'sticker-62mm') {
-    return renderQrStickerToPngBlob({ asesor, svgElement });
+    return renderQrStickerToPngBlob({ asesor, svgElement, includeStickerHeader });
   }
   const canvas = document.createElement('canvas');
   canvas.width = CARD_WIDTH;
@@ -246,7 +286,8 @@ export async function downloadSingleQrPng(options: RenderQrCardOptions) {
 export async function downloadQrBatchZip(
   items: Array<{ asesor: Asesor; svgElement: SVGSVGElement }>,
   includeDashedBorder = true,
-  format: QrExportFormat = 'card-9x11'
+  format: QrExportFormat = 'card-9x11',
+  includeStickerHeader = true
 ) {
   if (items.length === 0) return;
 
@@ -255,6 +296,7 @@ export async function downloadQrBatchZip(
       asesor: items[0].asesor,
       svgElement: items[0].svgElement,
       includeDashedBorder,
+      includeStickerHeader,
       format,
     });
     return;
@@ -267,6 +309,7 @@ export async function downloadQrBatchZip(
       asesor: item.asesor,
       svgElement: item.svgElement,
       includeDashedBorder,
+      includeStickerHeader,
       format,
     });
     const buffer = await pngBlob.arrayBuffer();

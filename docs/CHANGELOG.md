@@ -7,10 +7,10 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ## [2.5.0] - 2026-12-02
 ### Agregado
-* **Modo Pegatina Térmica 62 mm (`Solo QR + ID`) en `/qr` y Modal Rápido:**
-  * Selector de formato dual (*Ficha Completa 9 × 11 cm · Carta* vs *Pegatina Solo QR · Rollo 62 mm*) diseñado para rollo continuo adhesivo de 62 mm (referencia 205 / compatible DK-2205).
-  * Impresión directa optimizada con regla dinámica `@page { size: 62mm 66mm; margin: 0mm; }`, código QR de `54 × 54 mm` (`level="M"` para trazos térmicos nítidos), texto `ID: [slug]` en negro puro `#000000` y corte individual por etiqueta.
-  * Exportación individual (`.png`) y por lotes (`.zip`) a 300 DPI (`732 × 780 px`) sin suavizado gris para máxima legibilidad en impresoras térmicas de etiquetas.
+* **Modo Pegatina Térmica 62 mm (`Logo B/N + Pregunta + QR` o `Solo QR`) en `/qr` y Modal Rápido:**
+  * Selector de formato dual (*Ficha Completa 9 × 11 cm · Carta* vs *Pegatina Térmica · Rollo 62 mm*) diseñado para rollo continuo adhesivo de 62 mm (referencia 205 / compatible DK-2205).
+  * Creación de versión monocromática de alto contraste del logotipo (`public/images/logo-interelectricos-bw.png`, sustituyendo el amarillo por blanco puro) para máxima nitidez en impresoras térmicas.
+  * Opción configurable *Incluir logo B/N y pregunta* (`62 × 95 mm` / `732 × 1122 px` a 300 DPI, activada por defecto) o *Solo QR + ID* (`62 × 66 mm` / `732 × 780 px`), manteniendo siempre el código QR a tamaño completo de `54 × 54 mm` (`level="M"`), texto en negro puro `#000000`, regla `@page` dinámica y exportación individual PNG o por lotes ZIP.
 
 ---
 
