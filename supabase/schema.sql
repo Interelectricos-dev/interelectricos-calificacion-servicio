@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS encuestas_experiencia (
     falto_producto BOOLEAN NOT NULL DEFAULT FALSE,
     producto_faltante TEXT,
     nps SMALLINT CHECK (nps >= 1 AND nps <= 10),
+    sugerencia TEXT,
     device_id VARCHAR(100),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

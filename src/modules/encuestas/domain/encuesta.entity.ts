@@ -6,6 +6,7 @@ export interface EncuestaExperiencia {
   faltoProducto: boolean;
   productoFaltante?: string | null;
   nps?: number | null;
+  sugerencia?: string | null;
   deviceId?: string | null;
   createdAt: string;
 }
@@ -17,6 +18,7 @@ export interface SubmitEncuestaDTO {
   faltoProducto: boolean;
   productoFaltante?: string | null;
   nps?: number | null;
+  sugerencia?: string | null;
   deviceId?: string | null;
 }
 
@@ -37,6 +39,7 @@ export class EncuestaDomainRules {
   static readonly MIN_NPS = 1;
   static readonly MAX_NPS = 10;
   static readonly MAX_PRODUCTO_LENGTH = 250;
+  static readonly MAX_SUGERENCIA_LENGTH = 500;
   static readonly SURVEY_COOLDOWN_DAYS = 15;
 
   static isValidNps(value: number | null | undefined): boolean {
@@ -59,5 +62,12 @@ export class EncuestaDomainRules {
     const trimmed = texto.trim();
     if (trimmed.length === 0) return null;
     return trimmed.slice(0, this.MAX_PRODUCTO_LENGTH);
+  }
+
+  static sanitizeSugerencia(texto?: string | null): string | null {
+    if (!texto) return null;
+    const trimmed = texto.trim();
+    if (trimmed.length === 0) return null;
+    return trimmed.slice(0, this.MAX_SUGERENCIA_LENGTH);
   }
 }

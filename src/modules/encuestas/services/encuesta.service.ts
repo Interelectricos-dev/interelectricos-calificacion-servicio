@@ -14,6 +14,7 @@ export interface SubmitEncuestaRequest {
   faltoProducto: boolean;
   productoFaltante?: string | null;
   nps?: number | null;
+  sugerencia?: string | null;
 }
 
 export interface SubmitEncuestaResult {
@@ -36,6 +37,15 @@ export interface ReporteFaltanteItem {
   origenTipo: TipoAtencion | 'directa';
 }
 
+export interface ReporteSugerenciaItem {
+  id: string;
+  sugerencia: string;
+  nps?: number | null;
+  fecha: string;
+  origenNombre: string;
+  origenTipo: TipoAtencion | 'directa';
+}
+
 export interface ResumenEncuestasGerencia {
   totalEncuestas: number;
   npsScore: number;         // -100 a +100
@@ -48,6 +58,7 @@ export interface ResumenEncuestasGerencia {
   totalConFaltante: number;
   porcentajeConFaltante: number;
   productosFaltantes: ReporteFaltanteItem[];
+  sugerencias: ReporteSugerenciaItem[];
 }
 
 export class EncuestaService {
@@ -104,11 +115,13 @@ export class EncuestaService {
     const cleanProducto = request.faltoProducto
       ? EncuestaDomainRules.sanitizeProductoFaltante(request.productoFaltante)
       : null;
+    const cleanSugerencia = EncuestaDomainRules.sanitizeSugerencia(request.sugerencia);
 
     const hasAnyAnswer =
       cleanMotivos.length > 0 ||
       request.faltoProducto ||
-      (request.nps !== null && request.nps !== undefined);
+      (request.nps !== null && request.nps !== undefined) ||
+      Boolean(cleanSugerencia);
 
     if (!hasAnyAnswer) {
       return {
@@ -124,6 +137,7 @@ export class EncuestaService {
       faltoProducto: Boolean(request.faltoProducto),
       productoFaltante: cleanProducto,
       nps: request.nps ?? null,
+      sugerencia: cleanSugerencia,
       deviceId: this.rateLimiter.getOrCreateDeviceId(),
     };
 
@@ -198,6 +212,7 @@ export class EncuestaService {
         totalConFaltante: 0,
         porcentajeConFaltante: 0,
         productosFaltantes: [],
+        sugerencias: [],
       };
     }
 
@@ -210,8 +225,11 @@ export class EncuestaService {
     let detractores = 0;
     let totalConFaltante = 0;
     const productosFaltantes: ReporteFaltanteItem[] = [];
+    const sugerencias: ReporteSugerenciaItem[] = [];
 
     for (const e of encuestas) {
+      const origen = e.asesorId ? asesoresMap.get(e.asesorId) : undefined;
+
       // NPS
       if (typeof e.nps === 'number' && e.nps >= 1 && e.nps <= 10) {
         sumaNps += e.nps;
@@ -229,10 +247,21 @@ export class EncuestaService {
       // Productos faltantes (venta perdida)
       if (e.faltoProducto) {
         totalConFaltante++;
-        const origen = e.asesorId ? asesoresMap.get(e.asesorId) : undefined;
         productosFaltantes.push({
           id: e.id,
           producto: e.productoFaltante?.trim() || 'No especificado por el cliente',
+          fecha: e.createdAt,
+          origenNombre: origen ? origen.nombre : 'Encuesta Directa',
+          origenTipo: origen ? origen.tipo : 'directa',
+        });
+      }
+
+      // Sugerencias y expectativas (Q5 + Q6)
+      if (e.sugerencia && e.sugerencia.trim().length > 0) {
+        sugerencias.push({
+          id: e.id,
+          sugerencia: e.sugerencia.trim(),
+          nps: e.nps ?? null,
           fecha: e.createdAt,
           origenNombre: origen ? origen.nombre : 'Encuesta Directa',
           origenTipo: origen ? origen.tipo : 'directa',
@@ -265,6 +294,7 @@ export class EncuestaService {
       totalConFaltante,
       porcentajeConFaltante: Math.round((totalConFaltante / total) * 100),
       productosFaltantes,
+      sugerencias,
     };
   }
 }

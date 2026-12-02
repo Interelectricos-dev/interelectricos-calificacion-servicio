@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   ClipboardList,
+  MessageSquarePlus,
 } from 'lucide-react';
 
 interface ExperienceInsightsSectionProps {
@@ -45,6 +46,37 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const handleExportSugerenciasCSV = () => {
+    if (resumen.sugerencias.length === 0) return;
+
+    const headers = ['Fecha y Hora', 'Sugerencia / Mejora', 'NPS', 'Origen', 'Área'];
+    const rows = resumen.sugerencias.map((item) => [
+      new Date(item.fecha).toLocaleString('es-CO'),
+      `"${item.sugerencia.replace(/"/g, '""')}"`,
+      item.nps ?? '',
+      `"${item.origenNombre.replace(/"/g, '""')}"`,
+      item.origenTipo === 'punto_atencion'
+        ? 'Ventanilla / Punto'
+        : item.origenTipo === 'asesor'
+        ? 'Asesor Comercial'
+        : 'Encuesta Directa',
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute(
+      'download',
+      `sugerencias_interelectricos_${new Date().toISOString().slice(0, 10)}.csv`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const getNpsBadge = (score: number) => {
     if (resumen.totalConNps === 0) {
       return { label: 'Sin datos', classes: 'bg-slate-100 text-slate-500 border-slate-200' };
@@ -73,7 +105,7 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
               Encuesta de Experiencia y Gerencia (Paso 2 Opcional)
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Indicador NPS (1–10), motivos de elección y reporte de productos faltantes en inventario.
+              Indicador NPS (1–10), motivos de elección, productos faltantes y sugerencias de mejora.
             </p>
           </div>
         </div>
@@ -269,6 +301,55 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
               </>
             )}
           </div>
+
+          {/* Bloque 4: Sugerencias y Expectativas para la Empresa (Q5 + Q6) */}
+          {resumen.sugerencias.length > 0 && (
+            <div className="lg:col-span-3 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 flex flex-col gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <MessageSquarePlus className="w-4 h-4 text-slate-700" />
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    Sugerencias y Oportunidades de Mejora ({resumen.sugerencias.length})
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleExportSugerenciasCSV}
+                  className="py-1.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer self-start sm:self-auto"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#f2e205]" />
+                  <span>Exportar Sugerencias CSV</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
+                {resumen.sugerencias.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white rounded-xl p-3 border border-slate-200/80 text-xs flex flex-col justify-between gap-2"
+                  >
+                    <p className="text-slate-800 leading-relaxed">&ldquo;{item.sugerencia}&rdquo;</p>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1.5 border-t border-slate-100">
+                      <span className="font-semibold text-slate-500 truncate">{item.origenNombre}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {item.nps !== null && item.nps !== undefined && (
+                          <span className="font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
+                            NPS {item.nps}/10
+                          </span>
+                        )}
+                        <span>
+                          {new Date(item.fecha).toLocaleDateString('es-CO', {
+                            day: '2-digit',
+                            month: 'short',
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

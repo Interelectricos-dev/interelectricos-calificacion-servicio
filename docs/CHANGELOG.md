@@ -18,6 +18,7 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 ### Mejorado
 * **Accesibilidad Tipográfica Móvil y Transición Unificada de Agradecimiento (`/calificar` y `/encuesta`):**
   * Ajuste de toda la escala tipográfica y áreas táctiles al estándar móvil (WCAG / iOS / Material): preguntas en `15–16 px`, campos de texto en `16 px` (previniendo el auto-zoom en Safari iOS), chips en `14 px` y botones de escala NPS 1–10 en cuadrícula amplia de 5 columnas con altura táctil mínima de `44 px`.
+  * Estandarización visual de los encabezados de la encuesta mediante badges de ícono corporativo alineados (sin numeración) e incorporación del campo opcional `sugerencia` (cubriendo expectativas y sugerencias de mejora para la empresa con exportación CSV en el Dashboard).
   * Eliminación del doble mensaje de agradecimiento al completar el Paso 2 mediante una transición de estado unificada (encabezado compacto mientras se responde y un único cierre de confirmación al enviar).
 
 ### Documentación

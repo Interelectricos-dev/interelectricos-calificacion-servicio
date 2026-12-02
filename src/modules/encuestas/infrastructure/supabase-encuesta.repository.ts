@@ -17,6 +17,7 @@ export class SupabaseEncuestaRepository implements IEncuestaRepository {
         faltoProducto: Boolean(dto.faltoProducto),
         productoFaltante: dto.productoFaltante || null,
         nps: dto.nps ?? null,
+        sugerencia: dto.sugerencia || null,
         deviceId: dto.deviceId || null,
         createdAt: new Date().toISOString(),
       };
@@ -33,6 +34,7 @@ export class SupabaseEncuestaRepository implements IEncuestaRepository {
         falto_producto: Boolean(dto.faltoProducto),
         producto_faltante: dto.productoFaltante || null,
         nps: dto.nps ?? null,
+        sugerencia: dto.sugerencia || null,
         device_id: dto.deviceId || null,
       })
       .select('*')
@@ -75,6 +77,7 @@ export class SupabaseEncuestaRepository implements IEncuestaRepository {
       faltoProducto: Boolean(row.falto_producto),
       productoFaltante: row.producto_faltante ? String(row.producto_faltante) : null,
       nps: row.nps !== null && row.nps !== undefined ? Number(row.nps) : null,
+      sugerencia: row.sugerencia ? String(row.sugerencia) : null,
       deviceId: row.device_id ? String(row.device_id) : null,
       createdAt: String(row.created_at || new Date().toISOString()),
     };

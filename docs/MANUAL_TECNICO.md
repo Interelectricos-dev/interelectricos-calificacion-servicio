@@ -90,6 +90,7 @@ Almacena las respuestas opcionales de la encuesta ejecutiva de Gerencia (Paso 2 
 | `falto_producto` | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica si el cliente no encontró un producto requerido |
 | `producto_faltante` | TEXT | NULLABLE | Descripción del producto faltante (máx. 250) |
 | `nps` | SMALLINT | CHECK (`nps BETWEEN 1 AND 10`) | Probabilidad de recomendación (Net Promoter Score) |
+| `sugerencia` | TEXT | NULLABLE | Sugerencia general o expectativa por mejorar (máx. 500) |
 | `device_id` | VARCHAR(100) | NULLABLE | Hash anónimo del dispositivo |
 | `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca temporal del envío |
 

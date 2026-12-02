@@ -7,8 +7,10 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronRight,
+  Award,
   PackageX,
   ThumbsUp,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { ENV } from '@/config/env';
 
@@ -32,6 +34,7 @@ export function PostRatingSurveyCard({
   const [faltoProducto, setFaltoProducto] = useState<boolean | null>(null);
   const [productoFaltante, setProductoFaltante] = useState('');
   const [nps, setNps] = useState<number | null>(null);
+  const [sugerencia, setSugerencia] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,9 +58,14 @@ export function PostRatingSurveyCard({
     e.preventDefault();
     setError(null);
 
-    const hasAnyAnswer = motivos.length > 0 || faltoProducto !== null || nps !== null;
+    const hasAnyAnswer =
+      motivos.length > 0 ||
+      faltoProducto !== null ||
+      nps !== null ||
+      sugerencia.trim().length > 0;
+
     if (!hasAnyAnswer) {
-      setError('Selecciona al menos una respuesta para enviar.');
+      setError('Selecciona o escribe al menos una respuesta para enviar.');
       return;
     }
 
@@ -70,6 +78,7 @@ export function PostRatingSurveyCard({
         faltoProducto: faltoProducto === true,
         productoFaltante: faltoProducto === true ? productoFaltante : null,
         nps,
+        sugerencia,
       });
 
       if (!result.success) {
@@ -103,7 +112,7 @@ export function PostRatingSurveyCard({
               ¿Tienes 15 segundos más?
             </h3>
             <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-              Ayúdanos a mejorar nuestro inventario y servicio respondiendo 3 preguntas rápidas (opcional).
+              Ayúdanos a mejorar nuestro inventario y servicio con unas preguntas rápidas (opcional).
             </p>
           </div>
         </div>
@@ -146,7 +155,7 @@ export function PostRatingSurveyCard({
     );
   }
 
-  // Estado Formulario (3 preguntas ejecutivas con tipografía y botones táctiles estándar móvil)
+  // Estado Formulario: 4 bloques alineados con badge de ícono corporativo uniforme (sin numeración)
   return (
     <form
       onSubmit={handleSubmit}
@@ -165,14 +174,22 @@ export function PostRatingSurveyCard({
         </div>
       )}
 
-      {/* Pregunta 1: Motivo de compra / fortalezas (Q2 + Q3 fusionadas) */}
+      {/* Bloque 1: Motivo de compra / fortalezas (Q2 + Q3 fusionadas) */}
       <div>
-        <label className="block text-[15px] sm:text-base font-bold text-slate-900 mb-2.5 leading-snug">
-          1. ¿Por qué elegiste comprar en {ENV.companyName}?
-          <span className="block text-xs text-slate-500 font-normal mt-0.5">
-            Puedes seleccionar varias opciones
+        <div className="flex items-start gap-2.5 mb-3">
+          <span className="w-8 h-8 rounded-lg bg-slate-900 text-[#f2e205] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <Award className="w-4 h-4" />
           </span>
-        </label>
+          <div className="min-w-0">
+            <label className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+              ¿Por qué elegiste comprar en {ENV.companyName}?
+            </label>
+            <span className="block text-xs text-slate-500 font-normal mt-0.5">
+              Puedes seleccionar varias opciones
+            </span>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {MOTIVOS_COMPRA_OPCIONES.map((opcion) => {
             const selected = motivos.includes(opcion);
@@ -194,12 +211,17 @@ export function PostRatingSurveyCard({
         </div>
       </div>
 
-      {/* Pregunta 2: Producto faltante / venta perdida (Q4) */}
+      {/* Bloque 2: Producto faltante / venta perdida (Q4) */}
       <div>
-        <label className="flex items-start gap-2 text-[15px] sm:text-base font-bold text-slate-900 mb-2.5 leading-snug">
-          <PackageX className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
-          <span>2. ¿Hubo algún producto que necesitabas y no encontraste?</span>
-        </label>
+        <div className="flex items-start gap-2.5 mb-3">
+          <span className="w-8 h-8 rounded-lg bg-slate-900 text-[#f2e205] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <PackageX className="w-4 h-4" />
+          </span>
+          <label className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+            ¿Hubo algún producto que necesitabas y no encontraste?
+          </label>
+        </div>
+
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -242,12 +264,16 @@ export function PostRatingSurveyCard({
         )}
       </div>
 
-      {/* Pregunta 3: NPS (Escala 1 a 10 - Q7, 2 filas de 5 botones amplios de 44px) */}
+      {/* Bloque 3: NPS (Escala 1 a 10 - Q7) */}
       <div>
-        <label className="flex items-start gap-2 text-[15px] sm:text-base font-bold text-slate-900 mb-2.5 leading-snug">
-          <ThumbsUp className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
-          <span>3. Del 1 al 10, ¿qué tan probable es que nos recomiendes?</span>
-        </label>
+        <div className="flex items-start gap-2.5 mb-3">
+          <span className="w-8 h-8 rounded-lg bg-slate-900 text-[#f2e205] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <ThumbsUp className="w-4 h-4" />
+          </span>
+          <label className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+            Del 1 al 10, ¿qué tan probable es que nos recomiendes?
+          </label>
+        </div>
 
         <div className="grid grid-cols-5 gap-2">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
@@ -279,6 +305,37 @@ export function PostRatingSurveyCard({
           <span>1 · Nada probable</span>
           <span>10 · Muy probable</span>
         </div>
+      </div>
+
+      {/* Bloque 4: Sugerencia o expectativa por mejorar (Q5 + Q6 opcional) */}
+      <div>
+        <div className="flex items-start gap-2.5 mb-2.5">
+          <span className="w-8 h-8 rounded-lg bg-slate-900 text-[#f2e205] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+            <MessageSquarePlus className="w-4 h-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="sugerencia-empresa"
+              className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug"
+            >
+              ¿Alguna sugerencia o algo que podamos mejorar?
+            </label>
+            <span className="block text-xs text-slate-500 font-normal mt-0.5">
+              Opcional · {sugerencia.length}/500
+            </span>
+          </div>
+        </div>
+
+        <textarea
+          id="sugerencia-empresa"
+          rows={2}
+          maxLength={500}
+          value={sugerencia}
+          onChange={(e) => setSugerencia(e.target.value)}
+          disabled={isSubmitting}
+          placeholder="Cuéntanos si algo no cumplió tus expectativas o qué podemos mejorar en la empresa..."
+          className="w-full text-base rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition resize-none disabled:bg-slate-50"
+        />
       </div>
 
       {error && (
