@@ -26,7 +26,7 @@ export default function EncuestaDirectaPage() {
       </div>
 
       {/* Footer */}
-      <footer className="w-full max-w-md mx-auto text-center py-4 text-[11px] text-gray-400">
+      <footer className="w-full max-w-md mx-auto text-center py-4 text-xs text-slate-500">
         Tu opinión es confidencial y nos permite mejorar continuamente.
       </footer>
     </main>

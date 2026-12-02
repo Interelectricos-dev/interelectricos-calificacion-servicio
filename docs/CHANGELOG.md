@@ -15,6 +15,11 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
   * **Sección Gerencial en Dashboard (`ExperienceInsightsSection.tsx`):** Cálculo en tiempo real de Net Promoter Score (Promotores, Pasivos, Detractores), ranking de motivos de elección y Radar de Productos Faltantes con exportación dedicada a CSV para el área de Compras.
   * **Etiquetas en Buzón (`/buzon`):** Visualización de etiquetas seleccionadas, búsqueda por etiqueta y nueva columna `Etiquetas` en la exportación CSV.
 
+### Mejorado
+* **Accesibilidad Tipográfica Móvil y Transición Unificada de Agradecimiento (`/calificar` y `/encuesta`):**
+  * Ajuste de toda la escala tipográfica y áreas táctiles al estándar móvil (WCAG / iOS / Material): preguntas en `15–16 px`, campos de texto en `16 px` (previniendo el auto-zoom en Safari iOS), chips en `14 px` y botones de escala NPS 1–10 en cuadrícula amplia de 5 columnas con altura táctil mínima de `44 px`.
+  * Eliminación del doble mensaje de agradecimiento al completar el Paso 2 mediante una transición de estado unificada (encabezado compacto mientras se responde y un único cierre de confirmación al enviar).
+
 ### Documentación
 * Actualización de `docs/MANUAL_TECNICO.md` con la tabla `encuestas_experiencia`, la columna `etiquetas` y la regla de negocio `RN-11`.
 
