@@ -1,7 +1,7 @@
 import React from 'react';
-import { Asesor } from '@/modules/asesores';
+import { Asesor, TipoAtencion } from '@/modules/asesores';
 import { FiltrosAnalitica } from '@/modules/metricas/services/analitica.service';
-import { Calendar, Users, Filter, RotateCcw } from 'lucide-react';
+import { Calendar, Users, Filter, RotateCcw, Layers } from 'lucide-react';
 
 interface DashboardFiltersBarProps {
   filtros: FiltrosAnalitica;
@@ -34,6 +34,7 @@ export function DashboardFiltersBar({
   const isFiltered =
     filtros.year !== 'todos' ||
     filtros.month !== 'todos' ||
+    (filtros.tipo !== undefined && filtros.tipo !== 'todos') ||
     filtros.asesorId !== 'todos' ||
     filtros.estrellas !== 'todos';
 
@@ -41,8 +42,29 @@ export function DashboardFiltersBar({
     onChange({
       year: 'todos',
       month: 'todos',
+      tipo: 'todos',
       asesorId: 'todos',
       estrellas: 'todos',
+    });
+  };
+
+  const soloAsesores = asesores.filter((a) => a.tipo === 'asesor');
+  const soloPuntos = asesores.filter((a) => a.tipo === 'punto_atencion');
+
+  const handleTipoChange = (nuevoTipo: 'todos' | TipoAtencion) => {
+    // Si el asesor/punto seleccionado ya no coincide con el nuevo tipo, lo reseteamos
+    let nextAsesorId = filtros.asesorId;
+    if (nextAsesorId && nextAsesorId !== 'todos' && nuevoTipo !== 'todos') {
+      const current = asesores.find((a) => a.id === nextAsesorId);
+      if (!current || current.tipo !== nuevoTipo) {
+        nextAsesorId = 'todos';
+      }
+    }
+
+    onChange({
+      ...filtros,
+      tipo: nuevoTipo,
+      asesorId: nextAsesorId,
     });
   };
 
@@ -50,7 +72,7 @@ export function DashboardFiltersBar({
     <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs mb-6 font-sans">
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Filtros Dropdowns */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 flex-1">
           {/* 1. Año */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -101,11 +123,34 @@ export function DashboardFiltersBar({
             </div>
           </div>
 
-          {/* 3. Asesor */}
+          {/* 3. Área / Tipo */}
+          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div className="flex flex-col w-full min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Área</span>
+              <select
+                value={filtros.tipo || 'todos'}
+                onChange={(e) => handleTipoChange(e.target.value as 'todos' | TipoAtencion)}
+                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
+              >
+                <option value="todos">Todas las áreas</option>
+                <option value="asesor">Asesores (Mostrador)</option>
+                <option value="punto_atencion">Ventanilla / Puntos</option>
+              </select>
+            </div>
+          </div>
+
+          {/* 4. Asesor o Punto de Atención */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Asesor</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {filtros.tipo === 'punto_atencion'
+                  ? 'Punto'
+                  : filtros.tipo === 'asesor'
+                  ? 'Asesor'
+                  : 'Asesor / Punto'}
+              </span>
               <select
                 value={filtros.asesorId}
                 onChange={(e) =>
@@ -116,17 +161,52 @@ export function DashboardFiltersBar({
                 }
                 className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
               >
-                <option value="todos">Todos los asesores</option>
-                {asesores.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                  </option>
-                ))}
+                <option value="todos">
+                  {filtros.tipo === 'punto_atencion'
+                    ? 'Todos los puntos'
+                    : filtros.tipo === 'asesor'
+                    ? 'Todos los asesores'
+                    : 'Todos'}
+                </option>
+                {(!filtros.tipo || filtros.tipo === 'todos') ? (
+                  <>
+                    {soloAsesores.length > 0 && (
+                      <optgroup label="Asesores Comerciales">
+                        {soloAsesores.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.nombre}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {soloPuntos.length > 0 && (
+                      <optgroup label="Puntos de Atención (Ventanilla)">
+                        {soloPuntos.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.nombre}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </>
+                ) : filtros.tipo === 'asesor' ? (
+                  soloAsesores.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.nombre}
+                    </option>
+                  ))
+                ) : (
+                  soloPuntos.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
           </div>
 
-          {/* 4. Calificación */}
+          {/* 5. Calificación */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">

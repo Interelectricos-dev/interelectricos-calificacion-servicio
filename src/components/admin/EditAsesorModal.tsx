@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Asesor, asesorService } from '@/modules/asesores';
-import { X, Pencil, AlertCircle, QrCode } from 'lucide-react';
+import { Asesor, asesorService, TipoAtencion } from '@/modules/asesores';
+import { X, Pencil, AlertCircle, QrCode, User, PackageCheck } from 'lucide-react';
 
 interface EditAsesorModalProps {
   asesor: Asesor | null;
@@ -12,6 +12,7 @@ interface EditAsesorModalProps {
 }
 
 export function EditAsesorModal({ asesor, isOpen, onClose, onUpdated }: EditAsesorModalProps) {
+  const [tipo, setTipo] = useState<TipoAtencion>('asesor');
   const [nombre, setNombre] = useState('');
   const [cargo, setCargo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,18 +20,23 @@ export function EditAsesorModal({ asesor, isOpen, onClose, onUpdated }: EditAses
 
   useEffect(() => {
     if (asesor) {
+      setTipo(asesor.tipo || 'asesor');
       setNombre(asesor.nombre);
-      setCargo(asesor.cargo || 'Asesor Comercial');
+      setCargo(
+        asesor.cargo || (asesor.tipo === 'punto_atencion' ? 'Entrega de Pedidos' : 'Asesor Comercial')
+      );
       setError(null);
     }
   }, [asesor]);
 
   if (!isOpen || !asesor) return null;
 
+  const isPunto = tipo === 'punto_atencion';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre.trim()) {
-      setError('El nombre del asesor es obligatorio.');
+      setError('El nombre es obligatorio.');
       return;
     }
 
@@ -40,12 +46,13 @@ export function EditAsesorModal({ asesor, isOpen, onClose, onUpdated }: EditAses
     try {
       await asesorService.updateAsesor(asesor.id, {
         nombre: nombre.trim(),
-        cargo: cargo.trim() || 'Asesor Comercial',
+        cargo: cargo.trim() || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial'),
+        tipo,
       });
       onUpdated();
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error al actualizar asesor');
+      setError(err instanceof Error ? err.message : 'Error al actualizar el registro');
     } finally {
       setIsSubmitting(false);
     }
@@ -61,7 +68,9 @@ export function EditAsesorModal({ asesor, isOpen, onClose, onUpdated }: EditAses
               <Pencil className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Editar Asesor</h2>
+              <h2 className="text-base font-bold text-slate-900">
+                {isPunto ? 'Editar Punto de Atención' : 'Editar Asesor'}
+              </h2>
               <p className="text-[11px] text-slate-400">Actualiza los datos de atención</p>
             </div>
           </div>
@@ -77,14 +86,46 @@ export function EditAsesorModal({ asesor, isOpen, onClose, onUpdated }: EditAses
         <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Nombre Completo *
+              Tipo de Registro
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setTipo('asesor')}
+                className={`p-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  !isPunto
+                    ? 'bg-slate-950 text-[#f2e205] border-slate-950'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Asesor Comercial</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTipo('punto_atencion')}
+                className={`p-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  isPunto
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <PackageCheck className="w-3.5 h-3.5" />
+                <span>Ventanilla / Punto</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              {isPunto ? 'Nombre del Punto *' : 'Nombre Completo *'}
             </label>
             <input
               type="text"
               required
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              placeholder="Ej. Andrés Camilo Torres"
+              placeholder={isPunto ? 'Ej. Ventanilla de Entregas' : 'Ej. Andrés Camilo Torres'}
               className="w-full text-sm py-2.5 px-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
               autoFocus
             />
@@ -92,13 +133,13 @@ export function EditAsesorModal({ asesor, isOpen, onClose, onUpdated }: EditAses
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Cargo o Especialidad
+              {isPunto ? 'Área o Descripción' : 'Cargo o Especialidad'}
             </label>
             <input
               type="text"
               value={cargo}
               onChange={(e) => setCargo(e.target.value)}
-              placeholder="Ej. Asesor Técnico Comercial"
+              placeholder={isPunto ? 'Ej. Entrega de Pedidos' : 'Ej. Asesor Técnico Comercial'}
               className="w-full text-sm py-2.5 px-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
             />
           </div>

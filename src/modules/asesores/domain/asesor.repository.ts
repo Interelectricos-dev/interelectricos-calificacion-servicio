@@ -1,4 +1,4 @@
-import { Asesor, CreateAsesorDTO } from './asesor.entity';
+import { Asesor, CreateAsesorDTO, TipoAtencion } from './asesor.entity';
 
 export interface IAsesorRepository {
   findBySlug(slug: string): Promise<Asesor | null>;
@@ -6,6 +6,6 @@ export interface IAsesorRepository {
   findAll(includeInactive?: boolean): Promise<Asesor[]>;
   create(data: CreateAsesorDTO): Promise<Asesor>;
   updateActivo(id: string, activo: boolean): Promise<Asesor>;
-  update(id: string, data: { nombre: string; cargo?: string }): Promise<Asesor>;
+  update(id: string, data: { nombre: string; cargo?: string; tipo?: TipoAtencion }): Promise<Asesor>;
 }
 

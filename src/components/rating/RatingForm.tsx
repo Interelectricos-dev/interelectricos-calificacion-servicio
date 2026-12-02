@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRatingFlow } from '@/hooks/useRatingFlow';
 import { RatingStars } from './RatingStars';
-import { CheckCircle2, AlertCircle, User, Sparkles, RotateCcw } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Sparkles, RotateCcw, PackageCheck } from 'lucide-react';
 import { ENV } from '@/config/env';
 
 interface RatingFormProps {
@@ -39,7 +39,7 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
     return (
       <div className="min-h-[400px] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-gray-600 font-medium text-sm">Cargando información del asesor...</p>
+        <p className="text-gray-600 font-medium text-sm">Cargando información de atención...</p>
       </div>
     );
   }
@@ -53,7 +53,7 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
         </div>
         <h2 className="text-xl font-bold text-gray-800 mb-2">Código de atención no válido</h2>
         <p className="text-gray-600 text-sm max-w-sm mb-6">
-          No pudimos identificar al asesor asociado a este código QR. Por favor solicita asistencia en el mostrador.
+          No pudimos identificar el punto de atención o asesor asociado a este código QR. Por favor solicita asistencia en la tienda.
         </p>
         <div className="text-xs text-gray-400">
           Identificador: <code className="bg-gray-100 px-2 py-1 rounded">{asesorIdentifier || 'ninguno'}</code>
@@ -89,18 +89,30 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
     );
   }
 
+  const isPuntoAtencion = asesor.tipo === 'punto_atencion';
+
   return (
     <div className="w-full flex flex-col">
-      {/* Tarjeta de información del Asesor */}
+      {/* Tarjeta de información del Asesor o Punto de Atención */}
       <div className="flex flex-col items-center text-center p-6 bg-gradient-to-b from-blue-50/70 to-transparent border-b border-gray-100">
-        {/* Avatar corporativo con iniciales e identidad Intereléctricos */}
+        {/* Avatar corporativo con iniciales (Asesor) o ícono de entrega (Ventanilla/Punto) */}
         <div className="relative mb-3">
-          <div className="w-20 h-20 rounded-full bg-slate-900 text-[#f2e205] border-2 border-[#f2e205]/40 flex items-center justify-center font-extrabold text-2xl tracking-wider ring-4 ring-white shadow-md select-none">
-            {getInitials(asesor.nombre)}
+          <div
+            className={`w-20 h-20 rounded-full flex items-center justify-center font-extrabold text-2xl tracking-wider ring-4 ring-white shadow-md select-none ${
+              isPuntoAtencion
+                ? 'bg-blue-600 text-white border-2 border-blue-200'
+                : 'bg-slate-900 text-[#f2e205] border-2 border-[#f2e205]/40'
+            }`}
+          >
+            {isPuntoAtencion ? (
+              <PackageCheck className="w-9 h-9 stroke-[2.2]" />
+            ) : (
+              getInitials(asesor.nombre)
+            )}
           </div>
           <span
             className="absolute bottom-0 right-0 w-5 h-5 bg-emerald-500 border-2 border-white rounded-full shadow-xs"
-            title="Asesor disponible"
+            title={isPuntoAtencion ? 'Punto activo' : 'Asesor disponible'}
           />
         </div>
 
@@ -145,7 +157,9 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
             {/* Pregunta principal */}
             <div className="text-center">
               <h2 className="text-base font-bold text-slate-900">
-                ¿Cómo calificarías la atención recibida?
+                {isPuntoAtencion
+                  ? '¿Cómo fue la entrega de tu pedido?'
+                  : '¿Cómo calificarías la atención recibida?'}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Selecciona de 1 a 5 rayos de energía
@@ -176,7 +190,11 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
                 value={comentario}
                 onChange={(e) => setComentario(e.target.value)}
                 disabled={isSubmitting}
-                placeholder="¿Qué te gustó o qué podemos hacer mejor? Déjanos tus observaciones..."
+                placeholder={
+                  isPuntoAtencion
+                    ? 'Cuéntanos sobre el tiempo de espera, la atención en ventanilla o el estado de tu pedido...'
+                    : '¿Qué te gustó o qué podemos hacer mejor? Déjanos tus observaciones...'
+                }
                 className="w-full text-sm rounded-xl border border-gray-200 p-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none disabled:bg-gray-50"
               />
             </div>

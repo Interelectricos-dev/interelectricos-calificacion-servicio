@@ -5,6 +5,20 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ---
 
+## [2.2.0] - 2026-12-02
+### Agregado
+* **Soporte para Puntos de Atención y Ventanilla de Entregas:**
+  * Incorporación de la columna clasificadora `tipo` (`'asesor'` | `'punto_atencion'`) en la tabla `asesores` mediante migración retrocompatible (`supabase/migration_puntos_atencion.sql`), sin afectar registros ni códigos QR existentes.
+  * Bloque independiente `ServicePointsSummary` en el Dashboard Ejecutivo (`/`) para monitorear promedio, CSAT, volumen y comentarios de Ventanilla sin mezclarlos en el Ranking de Asesores Comerciales.
+  * Filtro dimensional por Área (*Todas las áreas*, *Asesores (Mostrador)*, *Ventanilla / Puntos*) en el Dashboard (`/`), Gestión de Asesores (`/asesores`) y Buzón de Opiniones (`/buzon`), junto con agrupación visual en selectores y columna `Área` en la exportación CSV.
+  * Selector de tipo de registro (*Asesor Comercial* vs *Ventanilla / Punto*) en los modales de creación y edición.
+  * Adaptación automática del formulario móvil del cliente (`/calificar`) y las fichas imprimibles (`/qr`) cuando el QR corresponde a un punto de atención (ícono operativo y textos orientados a la entrega de pedidos).
+
+### Documentación
+* Actualización de `docs/MANUAL_TECNICO.md` con el esquema actualizado de la tabla `asesores` y la regla de negocio formal `RN-10`.
+
+---
+
 ## [2.1.0] - 2026-11-13
 ### Agregado
 * **Filtros Avanzados en Buzón (`/buzon`):**

@@ -16,6 +16,7 @@ import { DashboardFiltersBar } from '@/components/admin/dashboard/DashboardFilte
 import { RatingDistributionChart } from '@/components/admin/dashboard/RatingDistributionChart';
 import { BehaviorTrends } from '@/components/admin/dashboard/BehaviorTrends';
 import { AdvisorLeaderboard } from '@/components/admin/dashboard/AdvisorLeaderboard';
+import { ServicePointsSummary } from '@/components/admin/dashboard/ServicePointsSummary';
 import { isSupabaseConfigured } from '@/config/env';
 
 export default function AdminDashboardPage() {
@@ -28,6 +29,7 @@ export default function AdminDashboardPage() {
   const [filtros, setFiltros] = useState<FiltrosAnalitica>({
     year: 'todos',
     month: 'todos',
+    tipo: 'todos',
     asesorId: 'todos',
     estrellas: 'todos',
   });
@@ -64,8 +66,8 @@ export default function AdminDashboardPage() {
 
   // Filtrado y cómputo de métricas en memoria (0ms lag)
   const calificacionesFiltradas = useMemo(() => {
-    return analiticaService.filtrarCalificaciones(calificaciones, filtros);
-  }, [calificaciones, filtros]);
+    return analiticaService.filtrarCalificaciones(calificaciones, filtros, asesores);
+  }, [calificaciones, filtros, asesores]);
 
   const resultadoAnalitica: ResultadoAnalitica = useMemo(() => {
     return analiticaService.calcularAnaliticaCompleta(
@@ -74,6 +76,24 @@ export default function AdminDashboardPage() {
       asesores
     );
   }, [calificacionesFiltradas, calificaciones, asesores]);
+
+  const registroSeleccionado = useMemo(() => {
+    if (!filtros.asesorId || filtros.asesorId === 'todos') return null;
+    return asesores.find((a) => a.id === filtros.asesorId) || null;
+  }, [asesores, filtros.asesorId]);
+
+  const puntosAtencionVisibles = useMemo(() => {
+    if (filtros.tipo === 'asesor') return [];
+    if (registroSeleccionado) {
+      return registroSeleccionado.tipo === 'punto_atencion'
+        ? resultadoAnalitica.puntosAtencion.filter((p) => p.punto.id === registroSeleccionado.id)
+        : [];
+    }
+    return resultadoAnalitica.puntosAtencion;
+  }, [filtros.tipo, registroSeleccionado, resultadoAnalitica.puntosAtencion]);
+
+  const mostrarRankingAsesores =
+    filtros.tipo !== 'punto_atencion' && registroSeleccionado?.tipo !== 'punto_atencion';
 
   if (isAuthenticated === null) {
     return <div className="min-h-screen bg-slate-950" />;
@@ -100,7 +120,7 @@ export default function AdminDashboardPage() {
             Dashboard Ejecutivo de Calidad
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Analítica de satisfacción, rendimiento de asesores y tendencias de atención en mostrador.
+            Analítica de satisfacción, rendimiento de asesores y puntos de atención (mostrador y ventanilla).
           </p>
         </div>
 
@@ -129,8 +149,15 @@ export default function AdminDashboardPage() {
           <BehaviorTrends tendencias={resultadoAnalitica.tendencias} />
         </div>
 
-        {/* Sección Inferior: Cuadro de Honor / Ranking de Desempeño */}
-        <AdvisorLeaderboard ranking={resultadoAnalitica.ranking} />
+        {/* Sección de Puntos de Atención (Ventanilla de Entregas), separada del ranking humano */}
+        {puntosAtencionVisibles.length > 0 && (
+          <ServicePointsSummary puntos={puntosAtencionVisibles} />
+        )}
+
+        {/* Sección Inferior: Cuadro de Honor / Ranking de Desempeño (Solo Asesores Comerciales) */}
+        {mostrarRankingAsesores && (
+          <AdvisorLeaderboard ranking={resultadoAnalitica.ranking} />
+        )}
       </main>
     </div>
   );

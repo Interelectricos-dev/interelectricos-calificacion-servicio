@@ -1,5 +1,5 @@
 import { IAsesorRepository } from '../domain/asesor.repository';
-import { Asesor } from '../domain/asesor.entity';
+import { Asesor, TipoAtencion } from '../domain/asesor.entity';
 
 export class AsesorService {
   constructor(private readonly asesorRepository: IAsesorRepository) {}
@@ -34,13 +34,16 @@ export class AsesorService {
   }
 
   /**
-   * Crea un nuevo asesor generando automáticamente un slug limpio único
+   * Crea un nuevo asesor o punto de atención generando automáticamente un slug limpio único
    */
-  async createAsesor(data: { nombre: string; cargo?: string }): Promise<Asesor> {
+  async createAsesor(data: { nombre: string; cargo?: string; tipo?: TipoAtencion }): Promise<Asesor> {
     const trimmedNombre = data.nombre.trim();
     if (!trimmedNombre) {
-      throw new Error('El nombre del asesor es obligatorio.');
+      throw new Error('El nombre es obligatorio.');
     }
+
+    const tipo: TipoAtencion = data.tipo === 'punto_atencion' ? 'punto_atencion' : 'asesor';
+    const defaultCargo = tipo === 'punto_atencion' ? 'Entrega de Pedidos' : 'Asesor Comercial';
 
     // Generar slug base (ej. "Carlos Andrés Gómez" -> "carlos-andres-gomez")
     let slug = trimmedNombre
@@ -59,7 +62,8 @@ export class AsesorService {
     return this.asesorRepository.create({
       nombre: trimmedNombre,
       codigoSlug: slug,
-      cargo: data.cargo?.trim() || 'Asesor Comercial',
+      cargo: data.cargo?.trim() || defaultCargo,
+      tipo,
       activo: true,
     });
   }
@@ -72,17 +76,24 @@ export class AsesorService {
   }
 
   /**
-   * Actualiza el nombre y cargo de un asesor manteniendo intacto su código slug para no romper QRs físicos
+   * Actualiza los datos de un asesor o punto de atención manteniendo intacto su código slug
    */
-  async updateAsesor(id: string, data: { nombre: string; cargo?: string }): Promise<Asesor> {
+  async updateAsesor(
+    id: string,
+    data: { nombre: string; cargo?: string; tipo?: TipoAtencion }
+  ): Promise<Asesor> {
     const trimmedNombre = data.nombre.trim();
     if (!trimmedNombre) {
-      throw new Error('El nombre del asesor es obligatorio.');
+      throw new Error('El nombre es obligatorio.');
     }
+
+    const defaultCargo =
+      data.tipo === 'punto_atencion' ? 'Entrega de Pedidos' : 'Asesor Comercial';
 
     return this.asesorRepository.update(id, {
       nombre: trimmedNombre,
-      cargo: data.cargo?.trim() || 'Asesor Comercial',
+      cargo: data.cargo?.trim() || defaultCargo,
+      ...(data.tipo ? { tipo: data.tipo } : {}),
     });
   }
 }

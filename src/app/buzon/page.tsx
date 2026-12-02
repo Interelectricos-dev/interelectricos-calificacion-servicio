@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useTransition, useMemo } from 'react';
-import { Asesor, asesorService } from '@/modules/asesores';
+import { Asesor, asesorService, TipoAtencion } from '@/modules/asesores';
 import { Calificacion, calificacionService } from '@/modules/calificaciones';
 import { adminAuthService } from '@/modules/auth/auth.service';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
@@ -16,6 +16,8 @@ import {
   Users,
   Calendar,
   RotateCcw,
+  Layers,
+  PackageCheck,
 } from 'lucide-react';
 
 function getInitials(name?: string | null): string {
@@ -32,6 +34,7 @@ export default function BuzonPage() {
   
   // Filtros
   const [search, setSearch] = useState('');
+  const [filterTipo, setFilterTipo] = useState<'todos' | TipoAtencion>('todos');
   const [filterAsesorId, setFilterAsesorId] = useState<string>('todos');
   const [filterRayos, setFilterRayos] = useState<'todos' | '5' | '4' | '3' | '2' | '1'>('todos');
   const [fechaDesde, setFechaDesde] = useState<string>('');
@@ -69,6 +72,7 @@ export default function BuzonPage() {
 
   const isFiltered =
     search.trim() !== '' ||
+    filterTipo !== 'todos' ||
     filterAsesorId !== 'todos' ||
     filterRayos !== 'todos' ||
     fechaDesde !== '' ||
@@ -76,11 +80,25 @@ export default function BuzonPage() {
 
   const handleResetFilters = () => {
     setSearch('');
+    setFilterTipo('todos');
     setFilterAsesorId('todos');
     setFilterRayos('todos');
     setFechaDesde('');
     setFechaHasta('');
   };
+
+  const handleTipoChange = (nuevoTipo: 'todos' | TipoAtencion) => {
+    setFilterTipo(nuevoTipo);
+    if (filterAsesorId !== 'todos' && nuevoTipo !== 'todos') {
+      const current = asesores.find((a) => a.id === filterAsesorId);
+      if (!current || current.tipo !== nuevoTipo) {
+        setFilterAsesorId('todos');
+      }
+    }
+  };
+
+  const soloAsesores = useMemo(() => asesores.filter((a) => a.tipo === 'asesor'), [asesores]);
+  const soloPuntos = useMemo(() => asesores.filter((a) => a.tipo === 'punto_atencion'), [asesores]);
 
   const filteredCalificaciones = useMemo(() => {
     return calificaciones.filter((c) => {
@@ -93,17 +111,22 @@ export default function BuzonPage() {
       const matchesSearch = asesorNombre.includes(q) || textoComentario.includes(q);
       if (!matchesSearch) return false;
 
-      // 2. Filtro por Asesor
+      // 2. Filtro por Área / Tipo
+      if (filterTipo !== 'todos') {
+        if (!asesor || asesor.tipo !== filterTipo) return false;
+      }
+
+      // 3. Filtro por Asesor o Punto específico
       if (filterAsesorId !== 'todos' && c.asesorId !== filterAsesorId) {
         return false;
       }
 
-      // 3. Filtro por Nivel de Rayos
+      // 4. Filtro por Nivel de Rayos
       if (filterRayos !== 'todos' && c.estrellas !== parseInt(filterRayos, 10)) {
         return false;
       }
 
-      // 4. Rango de Fechas (Desde - Hasta)
+      // 5. Rango de Fechas (Desde - Hasta)
       const fechaRegistro = new Date(c.createdAt);
       if (fechaDesde) {
         const dDesde = new Date(`${fechaDesde}T00:00:00`);
@@ -117,7 +140,7 @@ export default function BuzonPage() {
 
       return true;
     });
-  }, [calificaciones, asesores, search, filterAsesorId, filterRayos, fechaDesde, fechaHasta]);
+  }, [calificaciones, asesores, search, filterTipo, filterAsesorId, filterRayos, fechaDesde, fechaHasta]);
 
   const handleExportCSV = () => {
     if (filteredCalificaciones.length === 0) {
@@ -125,12 +148,14 @@ export default function BuzonPage() {
       return;
     }
 
-    const headers = ['ID', 'Fecha y Hora', 'Asesor', 'Rayos', 'Comentario', 'Device ID'];
+    const headers = ['ID', 'Fecha y Hora', 'Área', 'Asesor / Punto', 'Rayos', 'Comentario', 'Device ID'];
     const rows = filteredCalificaciones.map((c) => {
       const asesor = asesores.find((a) => a.id === c.asesorId);
+      const area = asesor?.tipo === 'punto_atencion' ? 'Ventanilla / Punto' : 'Asesor Comercial';
       return [
         c.id,
         new Date(c.createdAt).toLocaleString('es-CO'),
+        area,
         asesor ? asesor.nombre : 'Desconocido',
         c.estrellas,
         `"${(c.comentario || '').replace(/"/g, '""')}"`,
@@ -198,22 +223,76 @@ export default function BuzonPage() {
               />
             </div>
 
-            {/* Select Asesor */}
-            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-64">
+            {/* Select Área / Tipo */}
+            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-48">
+              <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <div className="flex flex-col w-full min-w-0">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Área</span>
+                <select
+                  value={filterTipo}
+                  onChange={(e) => handleTipoChange(e.target.value as 'todos' | TipoAtencion)}
+                  className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                >
+                  <option value="todos">Todas las áreas</option>
+                  <option value="asesor">Asesores (Mostrador)</option>
+                  <option value="punto_atencion">Ventanilla / Puntos</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Select Asesor / Punto */}
+            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-56">
               <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <div className="flex flex-col w-full min-w-0">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Asesor</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  {filterTipo === 'punto_atencion' ? 'Punto' : filterTipo === 'asesor' ? 'Asesor' : 'Asesor / Punto'}
+                </span>
                 <select
                   value={filterAsesorId}
                   onChange={(e) => setFilterAsesorId(e.target.value)}
                   className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
                 >
-                  <option value="todos">Todos los asesores</option>
-                  {asesores.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.nombre}
-                    </option>
-                  ))}
+                  <option value="todos">
+                    {filterTipo === 'punto_atencion'
+                      ? 'Todos los puntos'
+                      : filterTipo === 'asesor'
+                      ? 'Todos los asesores'
+                      : 'Todos'}
+                  </option>
+                  {filterTipo === 'todos' ? (
+                    <>
+                      {soloAsesores.length > 0 && (
+                        <optgroup label="Asesores Comerciales">
+                          {soloAsesores.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.nombre}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {soloPuntos.length > 0 && (
+                        <optgroup label="Puntos de Atención (Ventanilla)">
+                          {soloPuntos.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.nombre}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </>
+                  ) : filterTipo === 'asesor' ? (
+                    soloAsesores.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.nombre}
+                      </option>
+                    ))
+                  ) : (
+                    soloPuntos.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nombre}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
             </div>
@@ -299,17 +378,35 @@ export default function BuzonPage() {
             <div className="flex flex-col divide-y divide-slate-100">
               {filteredCalificaciones.map((c) => {
                 const asesor = asesores.find((a) => a.id === c.asesorId);
+                const isPunto = asesor?.tipo === 'punto_atencion';
                 return (
                   <div key={c.id} className="py-4 first:pt-0 last:pb-0 flex flex-col gap-2.5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-slate-950 text-[#f2e205] flex items-center justify-center font-black text-xs shrink-0">
-                          {getInitials(asesor?.nombre)}
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
+                            isPunto
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-slate-950 text-[#f2e205]'
+                          }`}
+                        >
+                          {isPunto ? (
+                            <PackageCheck className="w-4 h-4" />
+                          ) : (
+                            getInitials(asesor?.nombre)
+                          )}
                         </div>
                         <div>
-                          <span className="font-bold text-sm text-slate-900 block leading-tight">
-                            {asesor ? asesor.nombre : 'Asesor Desconocido'}
-                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-sm text-slate-900 block leading-tight">
+                              {asesor ? asesor.nombre : 'Registro Desconocido'}
+                            </span>
+                            {isPunto && (
+                              <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md">
+                                Ventanilla / Punto
+                              </span>
+                            )}
+                          </div>
                           <span className="text-[11px] text-slate-400 font-medium">
                             {new Date(c.createdAt).toLocaleString('es-CO', {
                               dateStyle: 'medium',

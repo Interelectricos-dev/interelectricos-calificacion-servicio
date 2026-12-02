@@ -1,5 +1,5 @@
 import { IAsesorRepository } from '../domain/asesor.repository';
-import { Asesor, CreateAsesorDTO } from '../domain/asesor.entity';
+import { Asesor, CreateAsesorDTO, TipoAtencion } from '../domain/asesor.entity';
 import { getSupabaseClient } from '@/lib/supabase/client';
 
 // Mock de fallback para pruebas antes de configurar Supabase
@@ -75,12 +75,16 @@ export class SupabaseAsesorRepository implements IAsesorRepository {
   async create(dto: CreateAsesorDTO): Promise<Asesor> {
     const supabase = getSupabaseClient();
 
+    const tipo: TipoAtencion = dto.tipo === 'punto_atencion' ? 'punto_atencion' : 'asesor';
+    const defaultCargo = tipo === 'punto_atencion' ? 'Entrega de Pedidos' : 'Asesor Comercial';
+
     if (!supabase) {
       const newMock: Asesor = {
         id: crypto.randomUUID(),
         codigoSlug: dto.codigoSlug,
         nombre: dto.nombre,
-        cargo: dto.cargo || 'Asesor Comercial',
+        cargo: dto.cargo || defaultCargo,
+        tipo,
         activo: dto.activo ?? true,
         createdAt: new Date().toISOString(),
       };
@@ -93,7 +97,8 @@ export class SupabaseAsesorRepository implements IAsesorRepository {
       .insert({
         codigo_slug: dto.codigoSlug.toLowerCase().trim(),
         nombre: dto.nombre.trim(),
-        cargo: dto.cargo?.trim() || 'Asesor Comercial',
+        cargo: dto.cargo?.trim() || defaultCargo,
+        tipo,
         activo: dto.activo ?? true,
       })
       .select('*')
@@ -130,8 +135,13 @@ export class SupabaseAsesorRepository implements IAsesorRepository {
     return this.mapToDomain(data);
   }
 
-  async update(id: string, updateData: { nombre: string; cargo?: string }): Promise<Asesor> {
+  async update(
+    id: string,
+    updateData: { nombre: string; cargo?: string; tipo?: TipoAtencion }
+  ): Promise<Asesor> {
     const supabase = getSupabaseClient();
+    const tipo: TipoAtencion | undefined = updateData.tipo;
+    const defaultCargo = tipo === 'punto_atencion' ? 'Entrega de Pedidos' : 'Asesor Comercial';
 
     if (!supabase) {
       const index = MOCK_ASESORES.findIndex((a) => a.id === id);
@@ -139,17 +149,23 @@ export class SupabaseAsesorRepository implements IAsesorRepository {
       MOCK_ASESORES[index] = {
         ...MOCK_ASESORES[index],
         nombre: updateData.nombre.trim(),
-        cargo: updateData.cargo?.trim() || 'Asesor Comercial',
+        cargo: updateData.cargo?.trim() || defaultCargo,
+        ...(tipo ? { tipo } : {}),
       };
       return MOCK_ASESORES[index];
     }
 
+    const payload: Record<string, unknown> = {
+      nombre: updateData.nombre.trim(),
+      cargo: updateData.cargo?.trim() || defaultCargo,
+    };
+    if (tipo) {
+      payload.tipo = tipo;
+    }
+
     const { data, error } = await supabase
       .from('asesores')
-      .update({
-        nombre: updateData.nombre.trim(),
-        cargo: updateData.cargo?.trim() || 'Asesor Comercial',
-      })
+      .update(payload)
       .eq('id', id)
       .select('*')
       .single();
@@ -168,6 +184,7 @@ export class SupabaseAsesorRepository implements IAsesorRepository {
       codigoSlug: String(row.codigo_slug),
       nombre: String(row.nombre),
       cargo: row.cargo ? String(row.cargo) : null,
+      tipo: row.tipo === 'punto_atencion' ? 'punto_atencion' : 'asesor',
       activo: Boolean(row.activo),
       createdAt: String(row.created_at || new Date().toISOString()),
     };

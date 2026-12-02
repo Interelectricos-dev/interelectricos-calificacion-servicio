@@ -53,14 +53,15 @@ El sistema ha sido construido bajo una arquitectura modular por capas desacoplad
 El esquema se encuentra versionado en `supabase/schema.sql`.
 
 ### 3.1. Tabla `asesores`
-Almacena el catálogo de personal de atención presencial.
+Almacena el catálogo de personal de atención presencial y puntos de atención operativos (como Ventanilla de Entregas).
 
 | Campo | Tipo | Restricción | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | UUID | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Identificador universal único |
-| `nombre` | VARCHAR(150) | NOT NULL | Nombre y apellidos del colaborador |
-| `codigo_slug` | VARCHAR(100) | UNIQUE, NOT NULL | Slug inmutable para la URL del código QR |
-| `cargo` | VARCHAR(100) | NULLABLE | Denominación del cargo o rol operativo |
+| `nombre` | VARCHAR(120) | NOT NULL | Nombre del colaborador o punto de atención |
+| `codigo_slug` | VARCHAR(50) | UNIQUE, NOT NULL | Slug inmutable para la URL del código QR |
+| `cargo` | VARCHAR(100) | NULLABLE | Denominación del cargo o área operativa |
+| `tipo` | VARCHAR(30) | NOT NULL, DEFAULT `'asesor'`, CHECK (`tipo IN ('asesor', 'punto_atencion')`) | Segmentación entre asesor comercial y punto de atención |
 | `activo` | BOOLEAN | DEFAULT TRUE | Estado operativo (Soft Delete) |
 | `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca temporal de creación |
 
@@ -146,6 +147,11 @@ Para garantizar la integridad y coherencia funcional, el sistema implementa expl
 ### RN-09: Normalización y Zona Horaria de Auditoría
 * Todas las marcas de tiempo se registran en la base de datos bajo estándar universal UTC (`TIMESTAMPTZ`).
 * En las interfaces de usuario (Dashboard y Buzón) y en la exportación a CSV, las fechas se transforman y formatean en la zona horaria legal de Colombia (`es-CO`, UTC-5).
+
+### RN-10: Segmentación de Asesores y Puntos de Atención (Ventanilla)
+* El catálogo `asesores` diferencia entre colaboradores individuales (`tipo = 'asesor'`) y puntos operativos de servicio (`tipo = 'punto_atencion'`, ej. *Ventanilla de Entregas*).
+* Los puntos de atención quedan excluidos automáticamente del Ranking de Desempeño de Asesores para evitar comparaciones sesgadas y se presentan en un módulo independiente de indicadores operativos.
+* Un mismo cliente puede evaluar a su asesor en mostrador y posteriormente a Ventanilla en el mismo día, dado que el control de frecuencia (`RN-05`) opera de forma aislada por identificador evaluado.
 
 ---
 

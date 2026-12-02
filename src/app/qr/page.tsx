@@ -101,10 +101,10 @@ export default function QrCenterPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 print:hidden">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Centro de Fichas QR para Mostrador
+              Centro de Fichas QR para Mostrador y Ventanilla
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Genera e imprime el material oficial listo para recortar y colocar en los mostradores.
+              Genera e imprime el material oficial listo para recortar y colocar en mostradores o puntos de entrega.
             </p>
           </div>
 
@@ -148,7 +148,7 @@ export default function QrCenterPage() {
           <div className="flex-1 flex flex-col relative" ref={dropdownRef}>
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-slate-400" />
-              <span>Asesores ({selectedIds.length} seleccionados)</span>
+              <span>Asesores y Puntos ({selectedIds.length} seleccionados)</span>
             </span>
             <button
               type="button"
@@ -157,9 +157,9 @@ export default function QrCenterPage() {
             >
               <span className="truncate">
                 {selectedIds.length === 0
-                  ? 'Ningún asesor seleccionado'
+                  ? 'Ningún registro seleccionado'
                   : selectedIds.length === asesores.length
-                  ? 'Todos los asesores seleccionados'
+                  ? 'Todos seleccionados'
                   : `${selectedIds.length} de ${asesores.length} seleccionados`}
               </span>
               <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
@@ -182,6 +182,7 @@ export default function QrCenterPage() {
 
                 {asesores.map((asesor) => {
                   const isSelected = selectedIds.includes(asesor.id);
+                  const isPunto = asesor.tipo === 'punto_atencion';
                   return (
                     <button
                       key={asesor.id}
@@ -192,8 +193,17 @@ export default function QrCenterPage() {
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
-                        <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-slate-950' : 'bg-slate-300'}`} />
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            isSelected ? (isPunto ? 'bg-blue-600' : 'bg-slate-950') : 'bg-slate-300'
+                          }`}
+                        />
                         <span className="truncate">{asesor.nombre}</span>
+                        {isPunto && (
+                          <span className="text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded shrink-0">
+                            Ventanilla
+                          </span>
+                        )}
                       </div>
                       <span className="text-[10px] text-slate-400 font-mono shrink-0">
                         /{asesor.codigoSlug}
@@ -224,6 +234,7 @@ export default function QrCenterPage() {
             }`}
           >
             {asesoresToPrint.map((asesor) => {
+              const isPunto = asesor.tipo === 'punto_atencion';
               const qrUrl = `${baseUrl}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}`;
 
               return (
@@ -249,10 +260,10 @@ export default function QrCenterPage() {
                         className={`object-contain ${layoutMode === 'grid-4' ? 'h-6 mb-1' : 'h-8 sm:h-9 mb-1.5'}`}
                       />
                       <h3 className={`font-black text-slate-900 tracking-tight leading-tight ${layoutMode === 'grid-4' ? 'text-xs' : 'text-sm sm:text-base'}`}>
-                        ¿Cómo fue tu atención hoy?
+                        {isPunto ? '¿Cómo fue la entrega de tu pedido?' : '¿Cómo fue tu atención hoy?'}
                       </h3>
                       <p className={`text-slate-500 font-medium ${layoutMode === 'grid-4' ? 'text-[9px]' : 'text-[11px] sm:text-xs mt-0.5'}`}>
-                        Escanea con tu celular y califica
+                        {isPunto ? 'Escanea con tu celular y califica tu entrega' : 'Escanea con tu celular y califica'}
                       </p>
                     </div>
 
@@ -269,13 +280,13 @@ export default function QrCenterPage() {
                       </span>
                     </div>
 
-                    {/* Asesor */}
+                    {/* Asesor o Punto */}
                     <div className="w-full bg-slate-50 rounded-2xl py-2 px-3 border border-slate-100 text-center">
                       <p className={`font-black text-slate-900 tracking-tight leading-tight ${layoutMode === 'grid-4' ? 'text-xs' : 'text-sm sm:text-base'}`}>
                         {asesor.nombre}
                       </p>
                       <p className={`font-semibold text-slate-500 ${layoutMode === 'grid-4' ? 'text-[10px]' : 'text-[11px] mt-0.5'}`}>
-                        {asesor.cargo || 'Asesor Comercial'}
+                        {asesor.cargo || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial')}
                       </p>
                     </div>
                   </div>

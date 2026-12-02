@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useTransition, useMemo } from 'react';
 import Link from 'next/link';
-import { Asesor, asesorService } from '@/modules/asesores';
+import { Asesor, asesorService, TipoAtencion } from '@/modules/asesores';
 import { Calificacion, calificacionService } from '@/modules/calificaciones';
 import { metricasService } from '@/modules/metricas/metricas.service';
 import { adminAuthService } from '@/modules/auth/auth.service';
@@ -23,6 +23,8 @@ import {
   Search,
   Filter,
   Zap,
+  PackageCheck,
+  Layers,
 } from 'lucide-react';
 
 function getInitials(name?: string | null): string {
@@ -37,6 +39,7 @@ export default function AsesoresPage() {
   const [asesores, setAsesores] = useState<Asesor[]>([]);
   const [calificaciones, setCalificaciones] = useState<Calificacion[]>([]);
   const [search, setSearch] = useState('');
+  const [filterTipo, setFilterTipo] = useState<'todos' | TipoAtencion>('todos');
   const [filterEstado, setFilterEstado] = useState<'todos' | 'activos' | 'inactivos'>('todos');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingAsesor, setEditingAsesor] = useState<Asesor | null>(null);
@@ -99,6 +102,8 @@ export default function AsesoresPage() {
         (asesor.cargo && asesor.cargo.toLowerCase().includes(q)) ||
         asesor.codigoSlug.toLowerCase().includes(q);
 
+      const matchesTipo = filterTipo === 'todos' ? true : asesor.tipo === filterTipo;
+
       const matchesStatus =
         filterEstado === 'todos'
           ? true
@@ -106,9 +111,9 @@ export default function AsesoresPage() {
           ? asesor.activo
           : !asesor.activo;
 
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesTipo && matchesStatus;
     });
-  }, [metricasAsesores, search, filterEstado]);
+  }, [metricasAsesores, search, filterTipo, filterEstado]);
 
   if (isAuthenticated === null) return <div className="min-h-screen bg-slate-950" />;
   if (!isAuthenticated) return <AdminLoginForm onSuccess={() => setIsAuthenticated(true)} />;
@@ -127,10 +132,10 @@ export default function AsesoresPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Gestión de Asesores de Mostrador
+              Asesores y Puntos de Atención
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Administra el personal habilitado, códigos QR únicos y estado operativo.
+              Administra asesores de mostrador, puntos de ventanilla, códigos QR únicos y estado operativo.
             </p>
           </div>
 
@@ -139,7 +144,7 @@ export default function AsesoresPage() {
             className="px-4 py-2.5 bg-[#f2e205] hover:bg-[#e5d604] active:scale-95 text-slate-950 text-xs font-black rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
           >
             <UserPlus className="w-4 h-4" />
-            <span>+ Nuevo Asesor</span>
+            <span>+ Nuevo Asesor / Punto</span>
           </button>
         </div>
 
@@ -154,6 +159,20 @@ export default function AsesoresPage() {
               placeholder="Buscar por nombre, cargo o código slug..."
               className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
             />
+          </div>
+
+          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 w-full sm:w-auto">
+            <Layers className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">Área:</span>
+            <select
+              value={filterTipo}
+              onChange={(e) => setFilterTipo(e.target.value as 'todos' | TipoAtencion)}
+              className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+            >
+              <option value="todos">Todas</option>
+              <option value="asesor">Asesores (Mostrador)</option>
+              <option value="punto_atencion">Ventanilla / Puntos</option>
+            </select>
           </div>
 
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 w-full sm:w-auto">
@@ -190,7 +209,7 @@ export default function AsesoresPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
                     <tr>
-                      <th className="py-3.5 px-6">Asesor</th>
+                      <th className="py-3.5 px-6">Asesor / Punto</th>
                       <th className="py-3.5 px-6">Código QR (Slug)</th>
                       <th className="py-3.5 px-6 text-center">Calificación</th>
                       <th className="py-3.5 px-6 text-center">Estado</th>
@@ -198,7 +217,9 @@ export default function AsesoresPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredAsesores.map(({ asesor, promedio, total }) => (
+                    {filteredAsesores.map(({ asesor, promedio, total }) => {
+                      const isPunto = asesor.tipo === 'punto_atencion';
+                      return (
                       <tr
                         key={asesor.id}
                         className={`hover:bg-slate-50/70 transition ${!asesor.activo ? 'opacity-60 bg-slate-50/30' : ''}`}
@@ -207,19 +228,32 @@ export default function AsesoresPage() {
                           <div className="flex items-center gap-3">
                             <div
                               className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs tracking-wide shrink-0 ${
-                                asesor.activo
-                                  ? 'bg-slate-950 text-[#f2e205]'
-                                  : 'bg-slate-200 text-slate-500'
+                                !asesor.activo
+                                  ? 'bg-slate-200 text-slate-500'
+                                  : isPunto
+                                  ? 'bg-blue-600 text-white'
+                                  : 'bg-slate-950 text-[#f2e205]'
                               }`}
                             >
-                              {getInitials(asesor.nombre)}
+                              {isPunto ? (
+                                <PackageCheck className="w-4 h-4" />
+                              ) : (
+                                getInitials(asesor.nombre)
+                              )}
                             </div>
                             <div className="min-w-0">
-                              <span className="font-bold text-sm text-slate-900 block truncate">
-                                {asesor.nombre}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-sm text-slate-900 block truncate">
+                                  {asesor.nombre}
+                                </span>
+                                {isPunto && (
+                                  <span className="text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md shrink-0">
+                                    Ventanilla / Punto
+                                  </span>
+                                )}
+                              </div>
                               <span className="text-[11px] text-slate-400 truncate block">
-                                {asesor.cargo || 'Asesor Comercial'}
+                                {asesor.cargo || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial')}
                               </span>
                             </div>
                           </div>
@@ -295,14 +329,17 @@ export default function AsesoresPage() {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
 
               {/* Móvil */}
               <div className="md:hidden divide-y divide-slate-100">
-                {filteredAsesores.map(({ asesor, promedio, total }) => (
+                {filteredAsesores.map(({ asesor, promedio, total }) => {
+                  const isPunto = asesor.tipo === 'punto_atencion';
+                  return (
                   <div
                     key={asesor.id}
                     className={`p-4 flex flex-col gap-3 ${!asesor.activo ? 'opacity-65 bg-slate-50/40' : ''}`}
@@ -311,16 +348,31 @@ export default function AsesoresPage() {
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
-                            asesor.activo
-                              ? 'bg-slate-950 text-[#f2e205]'
-                              : 'bg-slate-200 text-slate-500'
+                            !asesor.activo
+                              ? 'bg-slate-200 text-slate-500'
+                              : isPunto
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-slate-950 text-[#f2e205]'
                           }`}
                         >
-                          {getInitials(asesor.nombre)}
+                          {isPunto ? (
+                            <PackageCheck className="w-5 h-5" />
+                          ) : (
+                            getInitials(asesor.nombre)
+                          )}
                         </div>
                         <div className="min-w-0">
-                          <span className="font-bold text-sm text-slate-900 block truncate">{asesor.nombre}</span>
-                          <span className="text-xs text-slate-400 block truncate">{asesor.cargo || 'Asesor Comercial'}</span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-sm text-slate-900 block truncate">{asesor.nombre}</span>
+                            {isPunto && (
+                              <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md">
+                                Ventanilla
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-slate-400 block truncate">
+                            {asesor.cargo || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial')}
+                          </span>
                         </div>
                       </div>
 
@@ -386,7 +438,8 @@ export default function AsesoresPage() {
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}

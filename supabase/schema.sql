@@ -2,12 +2,13 @@
 -- INTERELÉCTRICOS - ESQUEMA DE BASE DE DATOS (SUPABASE / POSTGRESQL)
 -- ====================================================================
 
--- 1. Tabla de Asesores (Simplificada: solo nombre, cargo y slug)
+-- 1. Tabla de Asesores y Puntos de Atención (Mostrador y Ventanilla)
 CREATE TABLE IF NOT EXISTS asesores (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    codigo_slug VARCHAR(50) UNIQUE NOT NULL,      -- Slug para el QR (ej: "carlos-mendez" o "asesor-01")
+    codigo_slug VARCHAR(50) UNIQUE NOT NULL,      -- Slug para el QR (ej: "carlos-mendez" o "ventanilla-entregas")
     nombre VARCHAR(120) NOT NULL,
     cargo VARCHAR(100) DEFAULT 'Asesor Comercial',
+    tipo VARCHAR(30) NOT NULL DEFAULT 'asesor' CHECK (tipo IN ('asesor', 'punto_atencion')),
     activo BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS calificaciones (
 CREATE INDEX IF NOT EXISTS idx_calificaciones_asesor_id ON calificaciones(asesor_id);
 CREATE INDEX IF NOT EXISTS idx_calificaciones_created_at ON calificaciones(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_asesores_codigo_slug ON asesores(codigo_slug);
+CREATE INDEX IF NOT EXISTS idx_asesores_tipo ON asesores(tipo);
 
 -- 4. Seguridad a nivel de fila (Row Level Security - RLS)
 ALTER TABLE asesores ENABLE ROW LEVEL SECURITY;

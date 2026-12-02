@@ -23,6 +23,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
 
   if (!asesor) return null;
 
+  const isPuntoAtencion = asesor.tipo === 'punto_atencion';
   const url = `${origin}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}`;
   const testUrl = `${origin}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}&mode=test`;
 
@@ -36,7 +37,9 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
       <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center print:shadow-none print:border-2 print:border-dashed print:border-slate-400 print:rounded-2xl print:max-w-[140mm] print:aspect-square print:justify-center print:gap-3.5 print:mx-auto print:my-12">
         {/* Barra superior del Modal (Oculta al imprimir) */}
         <div className="w-full flex items-center justify-between pb-3 border-b border-slate-100 mb-1 print:hidden">
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Código QR de Atención</span>
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            {isPuntoAtencion ? 'Código QR de Ventanilla' : 'Código QR de Atención'}
+          </span>
           <button
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition"
@@ -55,8 +58,14 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
 
         {/* Título en impresión */}
         <div className="hidden print:block">
-          <h3 className="font-black text-slate-900 text-base">¿Cómo fue tu atención hoy?</h3>
-          <p className="text-xs text-slate-500">Escanea con tu celular y califica</p>
+          <h3 className="font-black text-slate-900 text-base">
+            {isPuntoAtencion ? '¿Cómo fue la entrega de tu pedido?' : '¿Cómo fue tu atención hoy?'}
+          </h3>
+          <p className="text-xs text-slate-500">
+            {isPuntoAtencion
+              ? 'Escanea con tu celular y califica tu entrega'
+              : 'Escanea con tu celular y califica'}
+          </p>
         </div>
 
         {/* Contenedor QR */}
@@ -70,7 +79,9 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         {/* Nombre y Cargo */}
         <div className="w-full bg-slate-50 rounded-2xl py-2 px-3 border border-slate-100 text-center print:bg-slate-50">
           <h3 className="font-extrabold text-slate-900 text-base tracking-tight">{asesor.nombre}</h3>
-          <p className="text-xs font-semibold text-slate-500">{asesor.cargo || 'Asesor Comercial'}</p>
+          <p className="text-xs font-semibold text-slate-500">
+            {asesor.cargo || (isPuntoAtencion ? 'Entrega de Pedidos' : 'Asesor Comercial')}
+          </p>
         </div>
 
         {/* Botones de Acción (Ocultos al imprimir) */}

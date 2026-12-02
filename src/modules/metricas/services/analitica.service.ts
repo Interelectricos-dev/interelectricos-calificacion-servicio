@@ -1,9 +1,10 @@
 import { Calificacion } from '@/modules/calificaciones';
-import { Asesor } from '@/modules/asesores';
+import { Asesor, TipoAtencion } from '@/modules/asesores';
 
 export interface FiltrosAnalitica {
   year?: number | 'todos';
   month?: number | 'todos'; // 0 = Enero, 11 = Diciembre
+  tipo?: 'todos' | TipoAtencion;
   asesorId?: string | 'todos';
   estrellas?: number | 'todos';
 }
@@ -23,6 +24,14 @@ export interface RankingAsesor {
   posicion: number;
 }
 
+export interface ResumenPuntoAtencion {
+  punto: Asesor;
+  totalVotos: number;
+  promedio: number;
+  csat: number;
+  conComentarios: number;
+}
+
 export interface TendenciasComportamiento {
   diaMasActivo: { dia: string; total: number };
   franjaPico: { franja: string; total: number };
@@ -35,6 +44,7 @@ export interface ResultadoAnalitica {
   csatPorcentaje: number;
   distribucion: DistribucionNivel[];
   ranking: RankingAsesor[];
+  puntosAtencion: ResumenPuntoAtencion[];
   tendencias: TendenciasComportamiento;
   aniosDisponibles: number[];
 }
@@ -77,8 +87,11 @@ export class AnaliticaService {
    */
   filtrarCalificaciones(
     calificaciones: Calificacion[],
-    filtros: FiltrosAnalitica
+    filtros: FiltrosAnalitica,
+    asesores: Asesor[] = []
   ): Calificacion[] {
+    const asesoresMap = new Map<string, Asesor>(asesores.map((a) => [a.id, a]));
+
     return calificaciones.filter((c) => {
       const fecha = new Date(c.createdAt);
 
@@ -92,7 +105,13 @@ export class AnaliticaService {
         if (fecha.getMonth() !== filtros.month) return false;
       }
 
-      // Filtro de Asesor
+      // Filtro de Área / Tipo (Asesores vs Puntos de Atención / Ventanilla)
+      if (filtros.tipo && filtros.tipo !== 'todos') {
+        const registro = asesoresMap.get(c.asesorId);
+        if (!registro || registro.tipo !== filtros.tipo) return false;
+      }
+
+      // Filtro de Asesor o Punto de Atención específico
       if (filtros.asesorId && filtros.asesorId !== 'todos') {
         if (c.asesorId !== filtros.asesorId) return false;
       }
@@ -117,6 +136,42 @@ export class AnaliticaService {
     const total = calificacionesFiltradas.length;
     const aniosDisponibles = this.obtenerAniosDisponibles(todasLasCalificaciones);
 
+    // Puntos de Atención (Ventanilla, etc.) siempre separados del Ranking de Asesores
+    const puntosCatalogo = asesores.filter((a) => a.tipo === 'punto_atencion');
+    const calcularPuntosAtencion = (lista: Calificacion[]): ResumenPuntoAtencion[] =>
+      puntosCatalogo
+        .map((punto) => {
+          const votosPunto = lista.filter((c) => c.asesorId === punto.id);
+          const subTotal = votosPunto.length;
+          if (subTotal === 0) {
+            return {
+              punto,
+              totalVotos: 0,
+              promedio: 0,
+              csat: 0,
+              conComentarios: 0,
+            };
+          }
+
+          const subSuma = votosPunto.reduce((acc, curr) => acc + curr.estrellas, 0);
+          const subPositivos = votosPunto.filter((c) => c.estrellas >= 4).length;
+          const subComentarios = votosPunto.filter(
+            (c) => c.comentario && c.comentario.trim().length > 0
+          ).length;
+
+          return {
+            punto,
+            totalVotos: subTotal,
+            promedio: Number((subSuma / subTotal).toFixed(1)),
+            csat: Math.round((subPositivos / subTotal) * 100),
+            conComentarios: subComentarios,
+          };
+        })
+        .sort((a, b) => {
+          if (b.totalVotos !== a.totalVotos) return b.totalVotos - a.totalVotos;
+          return b.promedio - a.promedio;
+        });
+
     // Estado Cero (Sin datos en el filtro aplicado)
     if (total === 0) {
       return {
@@ -129,6 +184,7 @@ export class AnaliticaService {
           porcentaje: 0,
         })),
         ranking: [],
+        puntosAtencion: calcularPuntosAtencion([]),
         tendencias: {
           diaMasActivo: { dia: 'Sin registros', total: 0 },
           franjaPico: { franja: 'Sin registros', total: 0 },
@@ -187,8 +243,9 @@ export class AnaliticaService {
       porcentaje: Math.round(((distribucionMap[s] || 0) / total) * 100),
     }));
 
-    // 2. Ranking de Asesores
+    // 2. Ranking de Asesores (Excluye puntos de atención como Ventanilla)
     const rankingPrevio: Omit<RankingAsesor, 'posicion'>[] = asesores
+      .filter((asesor) => asesor.tipo === 'asesor')
       .map((asesor) => {
         const votosAsesor = calificacionesFiltradas.filter((c) => c.asesorId === asesor.id);
         const subTotal = votosAsesor.length;
@@ -254,6 +311,7 @@ export class AnaliticaService {
       csatPorcentaje: Math.round((votosPositivos / total) * 100),
       distribucion,
       ranking,
+      puntosAtencion: calcularPuntosAtencion(calificacionesFiltradas),
       tendencias: {
         diaMasActivo: {
           dia: this.diasSemana[mejorDiaIndex],
