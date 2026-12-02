@@ -9,6 +9,7 @@ import {
   ExternalLink,
   ClipboardList,
   MessageSquarePlus,
+  ArrowRight,
 } from 'lucide-react';
 
 interface ExperienceInsightsSectionProps {
@@ -110,10 +111,18 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
             {resumen.totalEncuestas} {resumen.totalEncuestas === 1 ? 'respuesta' : 'respuestas'}
           </span>
+          <Link
+            href="/buzon?tab=encuestas"
+            className="text-xs font-bold text-slate-950 bg-[#f2e205] hover:bg-[#e5d604] px-3 py-1 rounded-lg inline-flex items-center gap-1.5 transition shadow-2xs"
+            title="Ver cada encuesta al detalle en el Buzón"
+          >
+            <span>Ver detalle</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
           <Link
             href="/encuesta"
             target="_blank"
@@ -226,7 +235,7 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
               </p>
             ) : (
               <div className="flex flex-col gap-2.5">
-                {resumen.motivosTop.slice(0, 6).map((item) => (
+                {resumen.motivosTop.slice(0, 7).map((item) => (
                   <div key={item.motivo} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-slate-800 truncate pr-2">{item.motivo}</span>
@@ -237,12 +246,26 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-slate-900 transition-all"
+                        className={`h-full rounded-full transition-all ${
+                          item.motivo === 'Otro' ? 'bg-indigo-500' : 'bg-slate-900'
+                        }`}
                         style={{ width: `${item.porcentaje}%` }}
                       />
                     </div>
                   </div>
                 ))}
+
+                {resumen.otrosDetalles.length > 0 && (
+                  <Link
+                    href="/buzon?tab=encuestas"
+                    className="mt-1 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1 transition"
+                  >
+                    <span>
+                      Ver los {resumen.otrosDetalles.length} motivos escritos en &ldquo;Otro&rdquo;
+                    </span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                )}
               </div>
             )}
           </div>

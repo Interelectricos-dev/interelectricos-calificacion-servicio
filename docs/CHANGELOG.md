@@ -12,8 +12,8 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
   * **Paso 1 mejorado (`/calificar`):** Etiquetas rápidas de 1 toque diferenciadas automáticamente según el área (*Asesor Comercial* vs *Ventanilla / Punto*) y el nivel de calificación (*4–5 rayos* vs *1–3 rayos*).
   * **Paso 2 opcional con Memoria Inteligente (`PostRatingSurveyCard.tsx`):** Invitación no invasiva al finalizar el Paso 1 con 3 preguntas ejecutivas (motivos de elección unificados, reporte de producto faltante en inventario y escala NPS 1–10), regulada por un periodo de enfriamiento de 15 días por dispositivo para evitar repetición entre Mostrador y Ventanilla.
   * **Ruta independiente `/encuesta`:** Enlace directo de encuesta de experiencia listo para compartir por WhatsApp o facturas electrónicas.
-  * **Sección Gerencial en Dashboard (`ExperienceInsightsSection.tsx`):** Cálculo en tiempo real de Net Promoter Score (Promotores, Pasivos, Detractores), ranking de motivos de elección y Radar de Productos Faltantes con exportación dedicada a CSV para el área de Compras.
-  * **Etiquetas en Buzón (`/buzon`):** Visualización de etiquetas seleccionadas, búsqueda por etiqueta y nueva columna `Etiquetas` en la exportación CSV.
+  * **Sección Gerencial en Dashboard (`ExperienceInsightsSection.tsx`):** Cálculo en tiempo real de Net Promoter Score (Promotores, Pasivos, Detractores), ranking consolidado de motivos de elección (con agrupación automática de todos los `Otro: ...` en una única barra `Otro` y normalización a las etiquetas oficiales), Radar de Productos Faltantes y Sugerencias con exportación dedicada a CSV y enlace directo al detalle en Buzón.
+  * **Buzón Unificado con Pestañas (`/buzon`):** Pestaña de *Calificaciones* (con etiquetas rápidas, búsqueda y columna `Etiquetas` en CSV) y nueva pestaña *Encuestas de Experiencia* (`EncuestasBuzonTab.tsx`) con filtros por área, nivel NPS, fechas y contenido (`faltantes`, `"Otro"`, `sugerencias`), extracción de términos repetidos y exportación completa a CSV.
 
 ### Mejorado
 * **Accesibilidad Tipográfica Móvil y Transición Unificada de Agradecimiento (`/calificar` y `/encuesta`):**

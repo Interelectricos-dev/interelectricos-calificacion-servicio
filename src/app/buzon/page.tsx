@@ -3,9 +3,11 @@
 import React, { useEffect, useState, useTransition, useMemo } from 'react';
 import { Asesor, asesorService, TipoAtencion } from '@/modules/asesores';
 import { Calificacion, calificacionService } from '@/modules/calificaciones';
+import { EncuestaExperiencia, encuestaService } from '@/modules/encuestas';
 import { adminAuthService } from '@/modules/auth/auth.service';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
 import { AdminHeader } from '@/components/admin/AdminHeader';
+import { EncuestasBuzonTab } from '@/components/admin/buzon/EncuestasBuzonTab';
 import { isSupabaseConfigured } from '@/config/env';
 import {
   MessageSquare,
@@ -18,6 +20,7 @@ import {
   RotateCcw,
   Layers,
   PackageCheck,
+  ClipboardList,
 } from 'lucide-react';
 
 function getInitials(name?: string | null): string {
@@ -29,10 +32,12 @@ function getInitials(name?: string | null): string {
 
 export default function BuzonPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [activeTab, setActiveTab] = useState<'calificaciones' | 'encuestas'>('calificaciones');
   const [asesores, setAsesores] = useState<Asesor[]>([]);
   const [calificaciones, setCalificaciones] = useState<Calificacion[]>([]);
+  const [encuestas, setEncuestas] = useState<EncuestaExperiencia[]>([]);
   
-  // Filtros
+  // Filtros de Calificaciones (Pestaña 1)
   const [search, setSearch] = useState('');
   const [filterTipo, setFilterTipo] = useState<'todos' | TipoAtencion>('todos');
   const [filterAsesorId, setFilterAsesorId] = useState<string>('todos');
@@ -46,16 +51,24 @@ export default function BuzonPage() {
 
   useEffect(() => {
     setIsAuthenticated(adminAuthService.isAuthenticated());
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'encuestas') {
+        setActiveTab('encuestas');
+      }
+    }
   }, []);
 
   const loadData = () => {
     startTransition(async () => {
-      const [asesoresData, calificacionesData] = await Promise.all([
+      const [asesoresData, calificacionesData, encuestasData] = await Promise.all([
         asesorService.getAllAsesores(true),
         calificacionService.getAllCalificaciones(),
+        encuestaService.getAllEncuestas(),
       ]);
       setAsesores(asesoresData);
       setCalificaciones(calificacionesData);
+      setEncuestas(encuestasData);
     });
   };
 
@@ -191,26 +204,79 @@ export default function BuzonPage() {
       />
 
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1">
-        {/* Cabecera y Botón Exportar */}
+        {/* Cabecera y Pestañas (Calificaciones vs Encuestas de Experiencia) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Buzón de Opiniones de Clientes
+              Buzón de Opiniones y Encuestas
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Registro histórico y cualitativo de evaluaciones recibidas en mostrador en tiempo real.
+              Auditoría cualitativa en tiempo real de calificaciones en mostrador/ventanilla y encuestas de experiencia.
             </p>
           </div>
 
+          {activeTab === 'calificaciones' && (
+            <button
+              onClick={handleExportCSV}
+              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
+            >
+              <Download className="w-4 h-4 text-[#f2e205]" />
+              <span>Exportar CSV ({filteredCalificaciones.length})</span>
+            </button>
+          )}
+        </div>
+
+        {/* Selector de Pestañas */}
+        <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs mb-5 inline-flex flex-wrap gap-1.5">
           <button
-            onClick={handleExportCSV}
-            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
+            type="button"
+            onClick={() => setActiveTab('calificaciones')}
+            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'calificaciones'
+                ? 'bg-slate-950 text-[#f2e205] shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
           >
-            <Download className="w-4 h-4 text-[#f2e205]" />
-            <span>Exportar CSV ({filteredCalificaciones.length})</span>
+            <MessageSquare className="w-4 h-4" />
+            <span>Calificaciones</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                activeTab === 'calificaciones'
+                  ? 'bg-[#f2e205]/20 text-[#f2e205]'
+                  : 'bg-slate-100 text-slate-500'
+              }`}
+            >
+              {calificaciones.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('encuestas')}
+            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'encuestas'
+                ? 'bg-slate-950 text-[#f2e205] shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span>Encuestas de Experiencia</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                activeTab === 'encuestas'
+                  ? 'bg-[#f2e205]/20 text-[#f2e205]'
+                  : 'bg-slate-100 text-slate-500'
+              }`}
+            >
+              {encuestas.length}
+            </span>
           </button>
         </div>
 
+        {activeTab === 'encuestas' ? (
+          <EncuestasBuzonTab encuestas={encuestas} asesores={asesores} />
+        ) : (
+          <>
         {/* Panel Completo de Filtros: Búsqueda, Asesor, Rayos y Fechas (Desde - Hasta) */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs mb-6 flex flex-col gap-3">
           {/* Fila 1: Buscador y Selects */}
@@ -460,6 +526,8 @@ export default function BuzonPage() {
             </div>
           )}
         </div>
+          </>
+        )}
       </main>
     </div>
   );

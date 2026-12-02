@@ -46,6 +46,18 @@ export interface ReporteSugerenciaItem {
   origenTipo: TipoAtencion | 'directa';
 }
 
+export interface ReporteOtroItem {
+  id: string;
+  texto: string;
+  fecha: string;
+  origenNombre: string;
+}
+
+export interface PalabraClaveConteo {
+  termino: string;
+  conteo: number;
+}
+
 export interface ResumenEncuestasGerencia {
   totalEncuestas: number;
   npsScore: number;         // -100 a +100
@@ -55,10 +67,61 @@ export interface ResumenEncuestasGerencia {
   pasivos: { conteo: number; porcentaje: number };    // 7-8
   detractores: { conteo: number; porcentaje: number };// 1-6
   motivosTop: MotivoConteo[];
+  otrosDetalles: ReporteOtroItem[];
   totalConFaltante: number;
   porcentajeConFaltante: number;
   productosFaltantes: ReporteFaltanteItem[];
+  palabrasClaveFaltantes: PalabraClaveConteo[];
   sugerencias: ReporteSugerenciaItem[];
+}
+
+const LEGACY_MOTIVO_MAP: Record<string, string> = {
+  'atencion y asesoria': 'Atención',
+  'atencion': 'Atención',
+  'rapidez en la atencion': 'Atención',
+  'precios / condiciones': 'Precios',
+  'precios': 'Precios',
+  'disponibilidad y variedad': 'Variedad',
+  'variedad y stock': 'Variedad',
+  'variedad': 'Variedad',
+  'calidad de productos': 'Calidad',
+  'calidad': 'Calidad',
+  'cercania / ubicacion': 'Ubicación',
+  'ubicacion': 'Ubicación',
+  'recomendacion': 'Recomendación',
+};
+
+const STOPWORDS_ES = new Set([
+  'de', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'en', 'con', 'por',
+  'para', 'sin', 'del', 'al', 'y', 'o', 'a', 'que', 'no', 'si', 'es', 'son', 'fue',
+  'mas', 'muy', 'todo', 'todos', 'hay', 'tenia', 'habia', 'buscaba', 'necesitaba',
+  'producto', 'productos', 'cliente', 'especificado',
+]);
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+export function normalizarMotivoParaGrafico(motivo: string): { categoria: string; detalleOtro?: string } {
+  const trimmed = motivo.trim();
+  const norm = normalizeText(trimmed);
+
+  if (norm === 'otro' || norm.startsWith('otro:')) {
+    const colonIdx = trimmed.indexOf(':');
+    const detalle = colonIdx >= 0 ? trimmed.slice(colonIdx + 1).trim() : '';
+    return {
+      categoria: 'Otro',
+      detalleOtro: detalle || undefined,
+    };
+  }
+
+  return {
+    categoria: LEGACY_MOTIVO_MAP[norm] || trimmed,
+  };
 }
 
 export class EncuestaService {
@@ -213,15 +276,18 @@ export class EncuestaService {
         pasivos: { conteo: 0, porcentaje: 0 },
         detractores: { conteo: 0, porcentaje: 0 },
         motivosTop: [],
+        otrosDetalles: [],
         totalConFaltante: 0,
         porcentajeConFaltante: 0,
         productosFaltantes: [],
+        palabrasClaveFaltantes: [],
         sugerencias: [],
       };
     }
 
     const asesoresMap = new Map<string, Asesor>(asesores.map((a) => [a.id, a]));
     const motivosCount: Record<string, number> = {};
+    const palabrasFaltantesCount: Record<string, number> = {};
     let sumaNps = 0;
     let totalConNps = 0;
     let promotores = 0;
@@ -229,10 +295,12 @@ export class EncuestaService {
     let detractores = 0;
     let totalConFaltante = 0;
     const productosFaltantes: ReporteFaltanteItem[] = [];
+    const otrosDetalles: ReporteOtroItem[] = [];
     const sugerencias: ReporteSugerenciaItem[] = [];
 
     for (const e of encuestas) {
       const origen = e.asesorId ? asesoresMap.get(e.asesorId) : undefined;
+      const origenNombre = origen ? origen.nombre : 'Encuesta Directa';
 
       // NPS
       if (typeof e.nps === 'number' && e.nps >= 1 && e.nps <= 10) {
@@ -243,21 +311,46 @@ export class EncuestaService {
         else detractores++;
       }
 
-      // Motivos de compra
+      // Motivos de compra (normalizados a etiquetas actuales y con "Otro" agrupado en 1 barra)
+      const categoriasUnicasEnEncuesta = new Set<string>();
       for (const m of e.motivosCompra || []) {
-        motivosCount[m] = (motivosCount[m] || 0) + 1;
+        const { categoria, detalleOtro } = normalizarMotivoParaGrafico(m);
+        categoriasUnicasEnEncuesta.add(categoria);
+        if (categoria === 'Otro' && detalleOtro) {
+          otrosDetalles.push({
+            id: `${e.id}_${detalleOtro}`,
+            texto: detalleOtro,
+            fecha: e.createdAt,
+            origenNombre,
+          });
+        }
+      }
+      for (const cat of categoriasUnicasEnEncuesta) {
+        motivosCount[cat] = (motivosCount[cat] || 0) + 1;
       }
 
-      // Productos faltantes (venta perdida)
+      // Productos faltantes (venta perdida) + extracción de palabras clave frecuentes
       if (e.faltoProducto) {
         totalConFaltante++;
+        const textoProducto = e.productoFaltante?.trim() || 'No especificado por el cliente';
         productosFaltantes.push({
           id: e.id,
-          producto: e.productoFaltante?.trim() || 'No especificado por el cliente',
+          producto: textoProducto,
           fecha: e.createdAt,
-          origenNombre: origen ? origen.nombre : 'Encuesta Directa',
+          origenNombre,
           origenTipo: origen ? origen.tipo : 'directa',
         });
+
+        if (e.productoFaltante?.trim()) {
+          const tokens = normalizeText(e.productoFaltante)
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter((t) => t.length >= 3 && !STOPWORDS_ES.has(t));
+          const uniqueTokens = new Set(tokens);
+          for (const token of uniqueTokens) {
+            palabrasFaltantesCount[token] = (palabrasFaltantesCount[token] || 0) + 1;
+          }
+        }
       }
 
       // Sugerencias y expectativas (Q5 + Q6)
@@ -267,7 +360,7 @@ export class EncuestaService {
           sugerencia: e.sugerencia.trim(),
           nps: e.nps ?? null,
           fecha: e.createdAt,
-          origenNombre: origen ? origen.nombre : 'Encuesta Directa',
+          origenNombre,
           origenTipo: origen ? origen.tipo : 'directa',
         });
       }
@@ -284,7 +377,18 @@ export class EncuestaService {
         conteo,
         porcentaje: Math.round((conteo / total) * 100),
       }))
-      .sort((a, b) => b.conteo - a.conteo);
+      .sort((a, b) => {
+        // Mantener "Otro" siempre al final si empata, y priorizar por conteo
+        if (b.conteo !== a.conteo) return b.conteo - a.conteo;
+        if (a.motivo === 'Otro') return 1;
+        if (b.motivo === 'Otro') return -1;
+        return a.motivo.localeCompare(b.motivo);
+      });
+
+    const palabrasClaveFaltantes: PalabraClaveConteo[] = Object.entries(palabrasFaltantesCount)
+      .map(([termino, conteo]) => ({ termino, conteo }))
+      .sort((a, b) => b.conteo - a.conteo)
+      .slice(0, 8);
 
     return {
       totalEncuestas: total,
@@ -295,9 +399,11 @@ export class EncuestaService {
       pasivos: { conteo: pasivos, porcentaje: pasPct },
       detractores: { conteo: detractores, porcentaje: detPct },
       motivosTop,
+      otrosDetalles,
       totalConFaltante,
       porcentajeConFaltante: Math.round((totalConFaltante / total) * 100),
       productosFaltantes,
+      palabrasClaveFaltantes,
       sugerencias,
     };
   }
