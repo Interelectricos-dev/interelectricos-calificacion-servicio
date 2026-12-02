@@ -34,7 +34,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-fadeIn print:static print:inset-auto print:bg-white print:p-0 print:block">
       {/* Tarjeta / Ficha que se imprime */}
-      <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center print:shadow-none print:border-2 print:border-dashed print:border-slate-400 print:rounded-2xl print:max-w-[140mm] print:aspect-square print:justify-center print:gap-3.5 print:mx-auto print:my-12">
+      <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center print:shadow-none print:border-2 print:border-dashed print:border-slate-500 print:rounded-2xl print:max-w-[92mm] print:p-3.5 print:gap-2.5 print:mx-auto print:my-4">
         {/* Barra superior del Modal (Oculta al imprimir) */}
         <div className="w-full flex items-center justify-between pb-3 border-b border-slate-100 mb-1 print:hidden">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -69,15 +69,15 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         </div>
 
         {/* Contenedor QR */}
-        <div className="p-2.5 bg-white rounded-2xl border border-slate-200 shadow-2xs flex flex-col items-center print:border-slate-300">
-          <QRCodeSVG value={url} size={170} level="H" />
-          <span className="text-[10px] text-slate-400 font-mono mt-1">
+        <div className="p-2 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center print:shadow-none print:border-slate-200">
+          <QRCodeSVG value={url} size={210} level="H" includeMargin={false} />
+          <span className="text-[10px] text-slate-600 font-mono font-semibold mt-1.5 leading-none">
             ID: {asesor.codigoSlug}
           </span>
         </div>
 
-        {/* Nombre y Cargo */}
-        <div className="w-full bg-slate-50 rounded-2xl py-2 px-3 border border-slate-100 text-center print:bg-slate-50">
+        {/* Nombre y Cargo (visible solo en pantalla, oculto al imprimir) */}
+        <div className="w-full bg-slate-50 rounded-2xl py-2 px-3 border border-slate-100 text-center print:hidden">
           <h3 className="font-extrabold text-slate-900 text-base tracking-tight">{asesor.nombre}</h3>
           <p className="text-xs font-semibold text-slate-500">
             {asesor.cargo || (isPuntoAtencion ? 'Entrega de Pedidos' : 'Asesor Comercial')}

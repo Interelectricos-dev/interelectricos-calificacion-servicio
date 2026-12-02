@@ -14,6 +14,12 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
   * Selector de tipo de registro (*Asesor Comercial* vs *Ventanilla / Punto*) en los modales de creación y edición.
   * Adaptación automática del formulario móvil del cliente (`/calificar`) y las fichas imprimibles (`/qr`) cuando el QR corresponde a un punto de atención (ícono operativo y textos orientados a la entrega de pedidos).
 
+### Mejorado
+* **Optimización de Impresión de Fichas QR (`/qr` y Modal Rápido):**
+  * Eliminación del bloque inferior de nombre/cargo en la versión impresa (conservando `ID: [slug]` en mayor contraste justo debajo del QR).
+  * Reducción sustancial de márgenes internos y eliminación de la restricción `aspect-square` sobredimensionada para que el borde punteado se ajuste al contenido y el código QR resulte más grande y fácil de escanear.
+  * Fondo blanco garantizado al imprimir (`print:bg-white`).
+
 ### Documentación
 * Actualización de `docs/MANUAL_TECNICO.md` con el esquema actualizado de la tabla `asesores` y la regla de negocio formal `RN-10`.
 

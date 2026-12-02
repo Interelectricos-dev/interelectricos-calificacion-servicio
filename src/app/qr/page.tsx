@@ -89,7 +89,7 @@ export default function QrCenterPage() {
   if (!isAuthenticated) return <AdminLoginForm onSuccess={() => setIsAuthenticated(true)} />;
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-100/70 print:bg-white text-slate-900 flex flex-col font-sans">
       <AdminHeader
         onLogout={handleLogout}
         isDbLive={isDbLive}
@@ -225,12 +225,12 @@ export default function QrCenterPage() {
           </div>
         ) : (
           <div
-            className={`grid gap-6 print:gap-4 ${
+            className={`grid gap-5 print:gap-4 ${
               layoutMode === 'vertical-2'
                 ? 'grid-cols-1 md:grid-cols-2 print:grid-cols-1'
                 : layoutMode === 'horizontal-2'
                 ? 'grid-cols-1 md:grid-cols-2 print:grid-cols-2'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4 print:grid-cols-2'
+                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4 print:grid-cols-2 print:gap-3'
             }`}
           >
             {asesoresToPrint.map((asesor) => {
@@ -240,15 +240,15 @@ export default function QrCenterPage() {
               return (
                 <div
                   key={asesor.id}
-                  className="w-full flex items-center justify-center print:break-inside-avoid print:page-break-inside-avoid print:py-4"
+                  className="w-full flex items-center justify-center print:break-inside-avoid print:page-break-inside-avoid print:py-1"
                 >
                   <div
-                    className={`w-full aspect-square bg-white rounded-3xl border-2 border-dashed border-slate-400 print:border-slate-500 p-5 sm:p-6 flex flex-col items-center justify-center gap-3 sm:gap-3.5 text-center shadow-xs print:shadow-none print:rounded-2xl transition box-border ${
+                    className={`w-full bg-white rounded-2xl border-2 border-dashed border-slate-400 print:border-slate-500 flex flex-col items-center justify-center text-center shadow-xs print:shadow-none transition box-border ${
                       layoutMode === 'vertical-2'
-                        ? 'max-w-[340px] print:max-w-[145mm] print:max-h-[145mm] print:my-4'
+                        ? 'max-w-[280px] print:max-w-[92mm] p-4 print:p-3.5 gap-2.5 print:my-2'
                         : layoutMode === 'horizontal-2'
-                        ? 'max-w-[320px] print:max-w-[125mm] print:max-h-[125mm]'
-                        : 'max-w-[250px] print:max-w-[88mm] print:max-h-[88mm] p-4 gap-2'
+                        ? 'max-w-[245px] print:max-w-[78mm] p-3.5 print:p-3 gap-2'
+                        : 'max-w-[205px] print:max-w-[66mm] p-3 print:p-2.5 gap-1.5'
                     }`}
                   >
                     {/* Cabecera */}
@@ -257,37 +257,49 @@ export default function QrCenterPage() {
                       <img
                         src="/images/logo-interelectricos.png"
                         alt={ENV.companyName}
-                        className={`object-contain ${layoutMode === 'grid-4' ? 'h-6 mb-1' : 'h-8 sm:h-9 mb-1.5'}`}
+                        className={`object-contain ${
+                          layoutMode === 'vertical-2'
+                            ? 'h-8 mb-1'
+                            : layoutMode === 'horizontal-2'
+                            ? 'h-7 mb-1'
+                            : 'h-6 mb-0.5'
+                        }`}
                       />
-                      <h3 className={`font-black text-slate-900 tracking-tight leading-tight ${layoutMode === 'grid-4' ? 'text-xs' : 'text-sm sm:text-base'}`}>
+                      <h3
+                        className={`font-black text-slate-900 tracking-tight leading-tight ${
+                          layoutMode === 'vertical-2'
+                            ? 'text-base'
+                            : layoutMode === 'horizontal-2'
+                            ? 'text-sm'
+                            : 'text-xs'
+                        }`}
+                      >
                         {isPunto ? '¿Cómo fue la entrega de tu pedido?' : '¿Cómo fue tu atención hoy?'}
                       </h3>
-                      <p className={`text-slate-500 font-medium ${layoutMode === 'grid-4' ? 'text-[9px]' : 'text-[11px] sm:text-xs mt-0.5'}`}>
+                      <p
+                        className={`text-slate-500 font-medium leading-tight ${
+                          layoutMode === 'grid-4' ? 'text-[9px] mt-0.5' : 'text-[11px] mt-0.5'
+                        }`}
+                      >
                         {isPunto ? 'Escanea con tu celular y califica tu entrega' : 'Escanea con tu celular y califica'}
                       </p>
                     </div>
 
-                    {/* QR Vectorial Centrado */}
-                    <div className="p-2 sm:p-2.5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col items-center">
+                    {/* QR Vectorial Centrado y Ajustado */}
+                    <div className="p-2 bg-white rounded-xl border border-slate-200/90 flex flex-col items-center">
                       <QRCodeSVG
                         value={qrUrl || 'https://interelectricos.com'}
-                        size={layoutMode === 'vertical-2' ? 165 : layoutMode === 'horizontal-2' ? 145 : 110}
+                        size={layoutMode === 'vertical-2' ? 225 : layoutMode === 'horizontal-2' ? 195 : 155}
                         level="H"
                         includeMargin={false}
                       />
-                      <span className="text-[9px] text-slate-400 font-mono mt-1">
+                      <span
+                        className={`text-slate-600 font-mono font-semibold mt-1.5 leading-none ${
+                          layoutMode === 'grid-4' ? 'text-[9px]' : 'text-[10px]'
+                        }`}
+                      >
                         ID: {asesor.codigoSlug}
                       </span>
-                    </div>
-
-                    {/* Asesor o Punto */}
-                    <div className="w-full bg-slate-50 rounded-2xl py-2 px-3 border border-slate-100 text-center">
-                      <p className={`font-black text-slate-900 tracking-tight leading-tight ${layoutMode === 'grid-4' ? 'text-xs' : 'text-sm sm:text-base'}`}>
-                        {asesor.nombre}
-                      </p>
-                      <p className={`font-semibold text-slate-500 ${layoutMode === 'grid-4' ? 'text-[10px]' : 'text-[11px] mt-0.5'}`}>
-                        {asesor.cargo || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial')}
-                      </p>
                     </div>
                   </div>
                 </div>
