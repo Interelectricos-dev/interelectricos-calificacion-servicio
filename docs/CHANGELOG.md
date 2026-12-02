@@ -5,6 +5,15 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ---
 
+## [2.5.0] - 2026-12-02
+### Agregado
+* **Modo Pegatina Térmica 62 mm (`Solo QR + ID`) en `/qr` y Modal Rápido:**
+  * Selector de formato dual (*Ficha Completa 9 × 11 cm · Carta* vs *Pegatina Solo QR · Rollo 62 mm*) diseñado para rollo continuo adhesivo de 62 mm (referencia 205 / compatible DK-2205).
+  * Impresión directa optimizada con regla dinámica `@page { size: 62mm 66mm; margin: 0mm; }`, código QR de `54 × 54 mm` (`level="M"` para trazos térmicos nítidos), texto `ID: [slug]` en negro puro `#000000` y corte individual por etiqueta.
+  * Exportación individual (`.png`) y por lotes (`.zip`) a 300 DPI (`732 × 780 px`) sin suavizado gris para máxima legibilidad en impresoras térmicas de etiquetas.
+
+---
+
 ## [2.4.0] - 2026-12-02
 ### Agregado
 * **Encuesta en 2 Pasos (*Progressive Disclosure*) y Analítica de Gerencia:**

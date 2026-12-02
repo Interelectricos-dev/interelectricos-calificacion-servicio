@@ -6,12 +6,17 @@ import { createZipBlob, ZipFileEntry } from './zip';
  * Opera 100% en cliente mediante HTML5 Canvas y SVG vectorial para nitidez de imprenta.
  */
 
-const CARD_WIDTH = 1063;  // 9.0 cm @ 300 DPI
-const CARD_HEIGHT = 1300; // 11.0 cm @ 300 DPI
+const CARD_WIDTH = 1063;    // 9.0 cm @ 300 DPI
+const CARD_HEIGHT = 1300;   // 11.0 cm @ 300 DPI
+const STICKER_WIDTH = 732;  // 6.2 cm (62 mm) @ 300 DPI
+const STICKER_HEIGHT = 780; // 6.6 cm (66 mm) @ 300 DPI
+
+export type QrExportFormat = 'card-9x11' | 'sticker-62mm';
 
 export interface RenderQrCardOptions {
   asesor: Asesor;
   svgElement: SVGSVGElement;
+  format?: QrExportFormat;
   includeDashedBorder?: boolean;
   logoSrc?: string;
 }
@@ -65,12 +70,61 @@ async function svgElementToImage(svgElement: SVGSVGElement, targetSize: number):
   }
 }
 
+export async function renderQrStickerToPngBlob({
+  asesor,
+  svgElement,
+}: Pick<RenderQrCardOptions, 'asesor' | 'svgElement'>): Promise<Blob> {
+  const canvas = document.createElement('canvas');
+  canvas.width = STICKER_WIDTH;
+  canvas.height = STICKER_HEIGHT;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('No se pudo inicializar el lienzo para generar la pegatina.');
+  }
+
+  // Fondo blanco puro para impresión térmica
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, STICKER_WIDTH, STICKER_HEIGHT);
+
+  // QR de 54mm x 54mm (638x638 px @ 300 DPI) con bordes nítidos sin suavizado gris
+  const qrSize = 638;
+  const qrImg = await svgElementToImage(svgElement, qrSize);
+  const qrX = Math.round((STICKER_WIDTH - qrSize) / 2); // ~47px (~4mm margen por lado)
+  const qrY = 34;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+  ctx.imageSmoothingEnabled = true;
+
+  // Texto ID en negro puro (#000000) y negrita para máxima nitidez térmica
+  const label = `ID: ${asesor.codigoSlug}`;
+  const fontSize = label.length > 26 ? 24 : label.length > 20 ? 27 : 30;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#000000';
+  ctx.font = `800 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.fillText(label, STICKER_WIDTH / 2, 728);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Error al codificar la imagen PNG de la pegatina.'));
+        return;
+      }
+      resolve(blob);
+    }, 'image/png');
+  });
+}
+
 export async function renderQrCardToPngBlob({
   asesor,
   svgElement,
+  format = 'card-9x11',
   includeDashedBorder = true,
   logoSrc = '/images/logo-interelectricos.png',
 }: RenderQrCardOptions): Promise<Blob> {
+  if (format === 'sticker-62mm') {
+    return renderQrStickerToPngBlob({ asesor, svgElement });
+  }
   const canvas = document.createElement('canvas');
   canvas.width = CARD_WIDTH;
   canvas.height = CARD_HEIGHT;
@@ -185,12 +239,14 @@ export function triggerBlobDownload(blob: Blob, filename: string) {
 
 export async function downloadSingleQrPng(options: RenderQrCardOptions) {
   const blob = await renderQrCardToPngBlob(options);
-  triggerBlobDownload(blob, `qr-${options.asesor.codigoSlug}.png`);
+  const prefix = options.format === 'sticker-62mm' ? 'qr-pegatina-62mm' : 'qr';
+  triggerBlobDownload(blob, `${prefix}-${options.asesor.codigoSlug}.png`);
 }
 
 export async function downloadQrBatchZip(
   items: Array<{ asesor: Asesor; svgElement: SVGSVGElement }>,
-  includeDashedBorder = true
+  includeDashedBorder = true,
+  format: QrExportFormat = 'card-9x11'
 ) {
   if (items.length === 0) return;
 
@@ -199,25 +255,32 @@ export async function downloadQrBatchZip(
       asesor: items[0].asesor,
       svgElement: items[0].svgElement,
       includeDashedBorder,
+      format,
     });
     return;
   }
 
+  const filePrefix = format === 'sticker-62mm' ? 'qr-pegatina-62mm' : 'qr';
   const entries: ZipFileEntry[] = [];
   for (const item of items) {
     const pngBlob = await renderQrCardToPngBlob({
       asesor: item.asesor,
       svgElement: item.svgElement,
       includeDashedBorder,
+      format,
     });
     const buffer = await pngBlob.arrayBuffer();
     entries.push({
-      name: `qr-${item.asesor.codigoSlug}.png`,
+      name: `${filePrefix}-${item.asesor.codigoSlug}.png`,
       data: new Uint8Array(buffer),
     });
   }
 
   const zipBlob = createZipBlob(entries);
   const dateStamp = new Date().toISOString().slice(0, 10);
-  triggerBlobDownload(zipBlob, `fichas_qr_interelectricos_${dateStamp}.zip`);
+  const zipName =
+    format === 'sticker-62mm'
+      ? `pegatinas_qr_62mm_${dateStamp}.zip`
+      : `fichas_qr_interelectricos_${dateStamp}.zip`;
+  triggerBlobDownload(zipBlob, zipName);
 }

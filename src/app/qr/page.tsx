@@ -7,7 +7,11 @@ import { adminAuthService } from '@/modules/auth/auth.service';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { isSupabaseConfigured, ENV } from '@/config/env';
-import { downloadQrBatchZip, downloadSingleQrPng } from '@/lib/utils/qr-export';
+import {
+  downloadQrBatchZip,
+  downloadSingleQrPng,
+  QrExportFormat,
+} from '@/lib/utils/qr-export';
 import {
   Printer,
   Users,
@@ -18,6 +22,8 @@ import {
   FolderArchive,
   Ruler,
   Loader2,
+  Sticker,
+  FileText,
 } from 'lucide-react';
 
 function chunkArray<T>(items: T[], chunkSize: number): T[][] {
@@ -32,6 +38,7 @@ export default function QrCenterPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [asesores, setAsesores] = useState<Asesor[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [exportFormat, setExportFormat] = useState<QrExportFormat>('card-9x11');
   const [includeBorderOnExport, setIncludeBorderOnExport] = useState(true);
   const [isExportingBatch, setIsExportingBatch] = useState(false);
   const [exportingSingleId, setExportingSingleId] = useState<string | null>(null);
@@ -42,6 +49,7 @@ export default function QrCenterPage() {
   const [, startTransition] = useTransition();
 
   const isDbLive = isSupabaseConfigured();
+  const isStickerMode = exportFormat === 'sticker-62mm';
 
   useEffect(() => {
     setIsAuthenticated(adminAuthService.isAuthenticated());
@@ -112,6 +120,7 @@ export default function QrCenterPage() {
         asesor,
         svgElement: svgEl,
         includeDashedBorder: includeBorderOnExport,
+        format: exportFormat,
       });
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo generar la imagen PNG.');
@@ -134,7 +143,7 @@ export default function QrCenterPage() {
 
     setIsExportingBatch(true);
     try {
-      await downloadQrBatchZip(items, includeBorderOnExport);
+      await downloadQrBatchZip(items, includeBorderOnExport, exportFormat);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo generar el archivo comprimido.');
     } finally {
@@ -147,6 +156,18 @@ export default function QrCenterPage() {
 
   return (
     <div className="min-h-screen bg-slate-100/70 print:bg-white text-slate-900 flex flex-col font-sans">
+      {/* Regla dinámica de página para rollo térmico continuo de 62mm (ref. 205 / DK-2205) */}
+      {isStickerMode && (
+        <style>{`
+          @media print {
+            @page {
+              size: 62mm 66mm;
+              margin: 0mm;
+            }
+          }
+        `}</style>
+      )}
+
       <AdminHeader
         onLogout={handleLogout}
         isDbLive={isDbLive}
@@ -154,14 +175,14 @@ export default function QrCenterPage() {
       />
 
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1 print:p-0 print:m-0 print:max-w-none">
-        {/* Cabecera y Botones de Acción (Descarga ZIP/PNG + Impresión Directa) */}
+        {/* Cabecera y Botones de Acción */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 print:hidden">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               Centro de Fichas QR para Mostrador y Ventanilla
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Imprime en tamaño oficial estandarizado (9 × 11 cm) o descarga las imágenes PNG en alta resolución (300 DPI).
+              Elige entre ficha completa en hoja Carta (9 × 11 cm) o pegatina térmica de solo QR para rollo de 62 mm.
             </p>
           </div>
 
@@ -206,10 +227,46 @@ export default function QrCenterPage() {
             >
               <Printer className="w-4 h-4" />
               <span>
-                Imprimir {asesoresToPrint.length} Ficha{asesoresToPrint.length !== 1 ? 's' : ''}
+                Imprimir {asesoresToPrint.length}{' '}
+                {isStickerMode
+                  ? asesoresToPrint.length === 1
+                    ? 'Pegatina'
+                    : 'Pegatinas'
+                  : asesoresToPrint.length === 1
+                  ? 'Ficha'
+                  : 'Fichas'}
               </span>
             </button>
           </div>
+        </div>
+
+        {/* Selector de Modo de Impresión / Exportación (Ficha Carta 9x11 vs Pegatina 62mm) */}
+        <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs mb-4 inline-flex flex-wrap gap-1.5 print:hidden">
+          <button
+            type="button"
+            onClick={() => setExportFormat('card-9x11')}
+            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+              !isStickerMode
+                ? 'bg-slate-950 text-[#f2e205] shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>Ficha Completa (9 × 11 cm · Carta)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExportFormat('sticker-62mm')}
+            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+              isStickerMode
+                ? 'bg-slate-950 text-[#f2e205] shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <Sticker className="w-4 h-4" />
+            <span>Pegatina Solo QR (Rollo 62 mm)</span>
+          </button>
         </div>
 
         {/* Barra de Selección y Configuración */}
@@ -291,34 +348,39 @@ export default function QrCenterPage() {
             )}
           </div>
 
-          {/* Toggle de borde punteado para descarga PNG */}
-          <label className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer select-none hover:border-slate-300 transition shrink-0">
-            <input
-              type="checkbox"
-              checked={includeBorderOnExport}
-              onChange={(e) => setIncludeBorderOnExport(e.target.checked)}
-              className="w-4 h-4 accent-slate-900 rounded cursor-pointer"
-            />
-            <div className="flex flex-col leading-tight">
-              <span className="text-xs font-bold text-slate-800">Borde punteado en PNG</span>
-              <span className="text-[10px] text-slate-400">Guía de corte para papel</span>
-            </div>
-          </label>
+          {/* Toggle de borde punteado (solo aplica a Ficha Carta) */}
+          {!isStickerMode && (
+            <label className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer select-none hover:border-slate-300 transition shrink-0">
+              <input
+                type="checkbox"
+                checked={includeBorderOnExport}
+                onChange={(e) => setIncludeBorderOnExport(e.target.checked)}
+                className="w-4 h-4 accent-slate-900 rounded cursor-pointer"
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="text-xs font-bold text-slate-800">Borde punteado en PNG</span>
+                <span className="text-[10px] text-slate-400">Guía de corte para papel</span>
+              </div>
+            </label>
+          )}
 
           {/* Especificación Fija de Impresión */}
           <div className="flex items-center gap-2.5 bg-amber-50/60 border border-amber-200/70 rounded-xl px-3.5 py-2.5 shrink-0">
             <Ruler className="w-4 h-4 text-slate-700 shrink-0" />
             <div className="flex flex-col leading-tight">
-              <span className="text-xs font-black text-slate-900">Estándar: 9 × 11 cm</span>
+              <span className="text-xs font-black text-slate-900">
+                {isStickerMode ? 'Rollo 62 mm · 6.2 × 6.6 cm' : 'Estándar: 9 × 11 cm'}
+              </span>
               <span className="text-[10px] text-slate-600">
-                Vertical · Máx. 4 por hoja ({printPages.length}{' '}
-                {printPages.length === 1 ? 'hoja' : 'hojas'})
+                {isStickerMode
+                  ? `QR 54 mm + ID en negro puro · ${asesoresToPrint.length} etiqueta${asesoresToPrint.length !== 1 ? 's' : ''}`
+                  : `Vertical · Máx. 4 por hoja (${printPages.length} ${printPages.length === 1 ? 'hoja' : 'hojas'})`}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Vista Previa y Páginas de Impresión (Exactamente máx. 4 fichas por hoja vertical) */}
+        {/* Vista Previa y Páginas de Impresión */}
         {asesoresToPrint.length === 0 ? (
           <div className="text-center py-16 text-slate-400 bg-white rounded-3xl border border-slate-200 print:hidden">
             <Users className="w-10 h-10 mx-auto text-slate-300 mb-2" />
@@ -327,7 +389,62 @@ export default function QrCenterPage() {
               Selecciona uno o más asesores o puntos arriba para generar o descargar las fichas.
             </p>
           </div>
+        ) : isStickerMode ? (
+          /* MODO PEGATINA 62mm: Solo QR (54mm) + ID en negro puro, 1 etiqueta por corte al imprimir */
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 print:block">
+            {asesoresToPrint.map((asesor) => {
+              const qrUrl = `${baseUrl}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}`;
+              const isDownloadingThis = exportingSingleId === asesor.id;
+
+              return (
+                <div
+                  key={asesor.id}
+                  className="w-full flex flex-col items-center gap-2 print:w-[62mm] print:h-[66mm] print:gap-0 print:break-after-page last:print:break-after-auto print:break-inside-avoid"
+                >
+                  {/* Etiqueta 62mm x 66mm */}
+                  <div className="w-full max-w-[234px] print:max-w-none print:w-[62mm] print:h-[66mm] bg-white rounded-2xl print:rounded-none border border-slate-300 print:border-0 p-3 print:px-[4mm] print:py-[3mm] flex flex-col items-center justify-center gap-2 print:gap-[1.5mm] text-center shadow-xs print:shadow-none box-border">
+                    <QRCodeSVG
+                      ref={(el) => {
+                        svgRefs.current[asesor.id] = el;
+                      }}
+                      value={qrUrl || 'https://interelectricos.com'}
+                      size={204}
+                      level="M"
+                      fgColor="#000000"
+                      bgColor="#FFFFFF"
+                      includeMargin={false}
+                      className="w-[204px] h-[204px] print:w-[54mm] print:h-[54mm]"
+                    />
+                    <span className="text-black font-mono font-extrabold text-[11px] print:text-[8.5pt] leading-none tracking-tight max-w-full truncate">
+                      ID: {asesor.codigoSlug}
+                    </span>
+                  </div>
+
+                  {/* Acción rápida individual */}
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSingle(asesor)}
+                    disabled={isDownloadingThis || isExportingBatch}
+                    className="w-full max-w-[234px] py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-2xs cursor-pointer print:hidden disabled:opacity-50"
+                  >
+                    {isDownloadingThis ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-500" />
+                        <span>Descargando...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Descargar Pegatina PNG</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         ) : (
+          /* MODO FICHA COMPLETA CARTA: 90mm x 110mm, máx. 4 por hoja vertical */
           <div className="flex flex-col gap-6 print:gap-0">
             {printPages.map((pageGroup, pageIdx) => (
               <section

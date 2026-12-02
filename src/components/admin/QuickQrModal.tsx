@@ -3,9 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Asesor } from '@/modules/asesores';
-import { X, Printer, ExternalLink, Download, Loader2 } from 'lucide-react';
+import { X, Printer, ExternalLink, Download, Loader2, FileText, Sticker } from 'lucide-react';
 import { ENV } from '@/config/env';
-import { downloadSingleQrPng } from '@/lib/utils/qr-export';
+import { downloadSingleQrPng, QrExportFormat } from '@/lib/utils/qr-export';
 
 interface QuickQrModalProps {
   asesor: Asesor | null;
@@ -14,6 +14,7 @@ interface QuickQrModalProps {
 
 export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
   const [origin, setOrigin] = useState('');
+  const [format, setFormat] = useState<QrExportFormat>('card-9x11');
   const [isDownloading, setIsDownloading] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -26,6 +27,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
   if (!asesor) return null;
 
   const isPuntoAtencion = asesor.tipo === 'punto_atencion';
+  const isStickerMode = format === 'sticker-62mm';
   const url = `${origin}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}`;
   const testUrl = `${origin}/calificar?asesor=${encodeURIComponent(asesor.codigoSlug)}&mode=test`;
 
@@ -41,6 +43,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         asesor,
         svgElement: svgRef.current,
         includeDashedBorder: true,
+        format,
       });
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo generar la imagen PNG.');
@@ -51,8 +54,25 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-fadeIn print:static print:inset-auto print:bg-white print:p-0 print:block">
-      {/* Tarjeta / Ficha Física Estándar (Exactamente 90mm x 110mm al imprimir) */}
-      <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center box-border print:shadow-none print:border-2 print:border-dashed print:border-slate-500 print:rounded-2xl print:max-w-none print:w-[90mm] print:h-[110mm] print:p-[3.5mm] print:gap-[2.5mm] print:mx-auto print:my-0">
+      {isStickerMode && (
+        <style>{`
+          @media print {
+            @page {
+              size: 62mm 66mm;
+              margin: 0mm;
+            }
+          }
+        `}</style>
+      )}
+
+      {/* Tarjeta / Ficha Física (90x110mm en Carta o 62x66mm en Rollo Térmico) */}
+      <div
+        className={`w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center box-border print:shadow-none print:max-w-none print:mx-auto print:my-0 ${
+          isStickerMode
+            ? 'print:border-0 print:rounded-none print:w-[62mm] print:h-[66mm] print:px-[4mm] print:py-[3mm] print:gap-[1.5mm]'
+            : 'print:border-2 print:border-dashed print:border-slate-500 print:rounded-2xl print:w-[90mm] print:h-[110mm] print:p-[3.5mm] print:gap-[2.5mm]'
+        }`}
+      >
         {/* Barra superior del Modal (Oculta al imprimir) */}
         <div className="w-full flex items-center justify-between pb-3 border-b border-slate-100 mb-1 print:hidden">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -66,13 +86,43 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
           </button>
         </div>
 
-        {/* Cabecera corporativa (Logo + Título en impresión) */}
-        <div className="flex flex-col items-center w-full">
+        {/* Selector de formato (Oculto al imprimir) */}
+        <div className="w-full grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl print:hidden">
+          <button
+            type="button"
+            onClick={() => setFormat('card-9x11')}
+            className={`py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              !isStickerMode
+                ? 'bg-slate-950 text-[#f2e205] shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Ficha 9×11 cm</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFormat('sticker-62mm')}
+            className={`py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              isStickerMode
+                ? 'bg-slate-950 text-[#f2e205] shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Sticker className="w-3.5 h-3.5" />
+            <span>Pegatina 62 mm</span>
+          </button>
+        </div>
+
+        {/* Cabecera corporativa (oculta al imprimir en modo pegatina 62mm) */}
+        <div className={`flex flex-col items-center w-full ${isStickerMode ? 'print:hidden' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo-interelectricos.png"
             alt={ENV.companyName}
-            className="h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm]"
+            className={`h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm] ${
+              isStickerMode ? 'hidden' : ''
+            }`}
           />
           <div className="hidden print:block">
             <h3 className="font-black text-slate-900 text-[10.5pt] leading-tight">
@@ -86,17 +136,35 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
           </div>
         </div>
 
-        {/* Contenedor QR (66mm x 66mm en impresión, idéntico a /qr) */}
-        <div className="p-2 print:p-[2.5mm] bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center print:shadow-none print:border-slate-200">
+        {/* Contenedor QR (66mm en Ficha Carta o 54mm en Pegatina 62mm) */}
+        <div
+          className={`bg-white flex flex-col items-center ${
+            isStickerMode
+              ? 'p-2 rounded-xl border border-slate-200 print:p-0 print:border-0 print:rounded-none'
+              : 'p-2 print:p-[2.5mm] rounded-xl border border-slate-200 shadow-2xs print:shadow-none print:border-slate-200'
+          }`}
+        >
           <QRCodeSVG
             ref={svgRef}
             value={url}
             size={200}
-            level="H"
+            level={isStickerMode ? 'M' : 'H'}
+            fgColor="#000000"
+            bgColor="#FFFFFF"
             includeMargin={false}
-            className="w-[196px] h-[196px] print:w-[66mm] print:h-[66mm]"
+            className={
+              isStickerMode
+                ? 'w-[196px] h-[196px] print:w-[54mm] print:h-[54mm]'
+                : 'w-[196px] h-[196px] print:w-[66mm] print:h-[66mm]'
+            }
           />
-          <span className="text-[10px] print:text-[7.5pt] text-slate-600 font-mono font-semibold mt-1.5 print:mt-[1.5mm] leading-none">
+          <span
+            className={`font-mono leading-none mt-1.5 print:mt-[1.5mm] ${
+              isStickerMode
+                ? 'text-[11px] print:text-[8.5pt] text-black font-extrabold'
+                : 'text-[10px] print:text-[7.5pt] text-slate-600 font-semibold'
+            }`}
+          >
             ID: {asesor.codigoSlug}
           </span>
         </div>
@@ -110,7 +178,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         </div>
 
         {/* Botones de Acción (Ocultos al imprimir) */}
-        <div className="w-full flex flex-col gap-2 mt-2 print:hidden">
+        <div className="w-full flex flex-col gap-2 mt-1 print:hidden">
           <div className="w-full flex items-center gap-2">
             <button
               type="button"
@@ -136,7 +204,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
               className="flex-1 py-2.5 px-3 rounded-xl bg-[#f2e205] hover:bg-[#dfd003] text-slate-900 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Imprimir (9×11)</span>
+              <span>{isStickerMode ? 'Imprimir 62mm' : 'Imprimir 9×11'}</span>
             </button>
           </div>
 
