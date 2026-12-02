@@ -8,18 +8,20 @@ export class SupabaseCalificacionRepository implements ICalificacionRepository {
   async save(dto: SubmitCalificacionDTO): Promise<Calificacion> {
     const supabase = getSupabaseClient();
 
+    const cleanEtiquetas = Array.isArray(dto.etiquetas) ? dto.etiquetas : [];
+
     if (!supabase) {
       // Modo Mock Fallback para pruebas sin conexión
       const newCalificacion: Calificacion = {
         id: crypto.randomUUID ? crypto.randomUUID() : 'mock_' + Date.now(),
         asesorId: dto.asesorId,
         estrellas: dto.estrellas as Estrellas,
+        etiquetas: cleanEtiquetas,
         comentario: dto.comentario || null,
         deviceId: dto.deviceId || null,
         createdAt: new Date().toISOString(),
       };
       IN_MEMORY_CALIFICACIONES.push(newCalificacion);
-      console.log('✅ [DEMO/MOCK] Calificación guardada en memoria:', newCalificacion);
       return newCalificacion;
     }
 
@@ -28,6 +30,7 @@ export class SupabaseCalificacionRepository implements ICalificacionRepository {
       .insert({
         asesor_id: dto.asesorId,
         estrellas: dto.estrellas,
+        etiquetas: cleanEtiquetas,
         comentario: dto.comentario || null,
         device_id: dto.deviceId || null,
       })
@@ -81,6 +84,7 @@ export class SupabaseCalificacionRepository implements ICalificacionRepository {
       id: String(row.id),
       asesorId: String(row.asesor_id),
       estrellas: Number(row.estrellas) as Estrellas,
+      etiquetas: Array.isArray(row.etiquetas) ? row.etiquetas.map(String) : [],
       comentario: row.comentario ? String(row.comentario) : null,
       deviceId: row.device_id ? String(row.device_id) : null,
       createdAt: String(row.created_at || new Date().toISOString()),

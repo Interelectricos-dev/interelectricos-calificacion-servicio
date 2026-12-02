@@ -5,6 +5,21 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ---
 
+## [2.4.0] - 2026-12-02
+### Agregado
+* **Encuesta en 2 Pasos (*Progressive Disclosure*) y Analítica de Gerencia:**
+  * Migración retrocompatible `supabase/migration_encuesta_experiencia.sql`: adición de columna `etiquetas TEXT[]` en `calificaciones` y nueva tabla `encuestas_experiencia` con políticas RLS de inserción pública y lectura administrativa.
+  * **Paso 1 mejorado (`/calificar`):** Etiquetas rápidas de 1 toque diferenciadas automáticamente según el área (*Asesor Comercial* vs *Ventanilla / Punto*) y el nivel de calificación (*4–5 rayos* vs *1–3 rayos*).
+  * **Paso 2 opcional con Memoria Inteligente (`PostRatingSurveyCard.tsx`):** Invitación no invasiva al finalizar el Paso 1 con 3 preguntas ejecutivas (motivos de elección unificados, reporte de producto faltante en inventario y escala NPS 1–10), regulada por un periodo de enfriamiento de 15 días por dispositivo para evitar repetición entre Mostrador y Ventanilla.
+  * **Ruta independiente `/encuesta`:** Enlace directo de encuesta de experiencia listo para compartir por WhatsApp o facturas electrónicas.
+  * **Sección Gerencial en Dashboard (`ExperienceInsightsSection.tsx`):** Cálculo en tiempo real de Net Promoter Score (Promotores, Pasivos, Detractores), ranking de motivos de elección y Radar de Productos Faltantes con exportación dedicada a CSV para el área de Compras.
+  * **Etiquetas en Buzón (`/buzon`):** Visualización de etiquetas seleccionadas, búsqueda por etiqueta y nueva columna `Etiquetas` en la exportación CSV.
+
+### Documentación
+* Actualización de `docs/MANUAL_TECNICO.md` con la tabla `encuestas_experiencia`, la columna `etiquetas` y la regla de negocio `RN-11`.
+
+---
+
 ## [2.3.0] - 2026-12-02
 ### Agregado
 * **Exportación de Fichas QR en PNG de Alta Resolución (300 DPI) y Lotes ZIP:**

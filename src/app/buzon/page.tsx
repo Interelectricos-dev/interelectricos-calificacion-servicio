@@ -105,10 +105,12 @@ export default function BuzonPage() {
       const asesor = asesores.find((a) => a.id === c.asesorId);
       const asesorNombre = asesor ? asesor.nombre.toLowerCase() : '';
       const textoComentario = (c.comentario || '').toLowerCase();
+      const textoEtiquetas = (c.etiquetas || []).join(' ').toLowerCase();
       const q = search.toLowerCase();
 
-      // 1. Búsqueda por texto
-      const matchesSearch = asesorNombre.includes(q) || textoComentario.includes(q);
+      // 1. Búsqueda por texto (asesor, comentario o etiquetas)
+      const matchesSearch =
+        asesorNombre.includes(q) || textoComentario.includes(q) || textoEtiquetas.includes(q);
       if (!matchesSearch) return false;
 
       // 2. Filtro por Área / Tipo
@@ -148,16 +150,18 @@ export default function BuzonPage() {
       return;
     }
 
-    const headers = ['ID', 'Fecha y Hora', 'Área', 'Asesor / Punto', 'Rayos', 'Comentario', 'Device ID'];
+    const headers = ['ID', 'Fecha y Hora', 'Área', 'Asesor / Punto', 'Rayos', 'Etiquetas', 'Comentario', 'Device ID'];
     const rows = filteredCalificaciones.map((c) => {
       const asesor = asesores.find((a) => a.id === c.asesorId);
       const area = asesor?.tipo === 'punto_atencion' ? 'Ventanilla / Punto' : 'Asesor Comercial';
+      const etiquetasTexto = (c.etiquetas || []).join(' | ');
       return [
         c.id,
         new Date(c.createdAt).toLocaleString('es-CO'),
         area,
         asesor ? asesor.nombre : 'Desconocido',
         c.estrellas,
+        `"${etiquetasTexto.replace(/"/g, '""')}"`,
         `"${(c.comentario || '').replace(/"/g, '""')}"`,
         c.deviceId || '',
       ];
@@ -423,6 +427,23 @@ export default function BuzonPage() {
                         <span className="text-xs font-bold ml-1 text-slate-900">{c.estrellas}.0</span>
                       </div>
                     </div>
+
+                    {c.etiquetas && c.etiquetas.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {c.etiquetas.map((tag) => (
+                          <span
+                            key={tag}
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                              c.estrellas >= 4
+                                ? 'bg-emerald-50/70 text-emerald-800 border-emerald-200/70'
+                                : 'bg-amber-50/80 text-amber-800 border-amber-200/80'
+                            }`}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
                     {c.comentario ? (
                       <p className="text-xs sm:text-sm text-slate-700 bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/60 leading-relaxed">

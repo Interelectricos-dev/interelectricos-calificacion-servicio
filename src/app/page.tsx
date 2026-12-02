@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useTransition, useMemo } from 'react';
 import { Asesor, asesorService } from '@/modules/asesores';
 import { Calificacion, calificacionService } from '@/modules/calificaciones';
+import { EncuestaExperiencia, encuestaService } from '@/modules/encuestas';
 import {
   analiticaService,
   FiltrosAnalitica,
@@ -17,12 +18,14 @@ import { RatingDistributionChart } from '@/components/admin/dashboard/RatingDist
 import { BehaviorTrends } from '@/components/admin/dashboard/BehaviorTrends';
 import { AdvisorLeaderboard } from '@/components/admin/dashboard/AdvisorLeaderboard';
 import { ServicePointsSummary } from '@/components/admin/dashboard/ServicePointsSummary';
+import { ExperienceInsightsSection } from '@/components/admin/dashboard/ExperienceInsightsSection';
 import { isSupabaseConfigured } from '@/config/env';
 
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [asesores, setAsesores] = useState<Asesor[]>([]);
   const [calificaciones, setCalificaciones] = useState<Calificacion[]>([]);
+  const [encuestas, setEncuestas] = useState<EncuestaExperiencia[]>([]);
   const [, startTransition] = useTransition();
 
   // Filtros dimensionales y temporales
@@ -44,12 +47,14 @@ export default function AdminDashboardPage() {
   // Cargar datos
   const loadData = () => {
     startTransition(async () => {
-      const [asesoresData, calificacionesData] = await Promise.all([
+      const [asesoresData, calificacionesData, encuestasData] = await Promise.all([
         asesorService.getAllAsesores(true),
         calificacionService.getAllCalificaciones(),
+        encuestaService.getAllEncuestas(),
       ]);
       setAsesores(asesoresData);
       setCalificaciones(calificacionesData);
+      setEncuestas(encuestasData);
     });
   };
 
@@ -94,6 +99,11 @@ export default function AdminDashboardPage() {
 
   const mostrarRankingAsesores =
     filtros.tipo !== 'punto_atencion' && registroSeleccionado?.tipo !== 'punto_atencion';
+
+  const resumenEncuestas = useMemo(() => {
+    const filtradas = encuestaService.filtrarEncuestas(encuestas, filtros, asesores);
+    return encuestaService.calcularResumenGerencia(filtradas, asesores);
+  }, [encuestas, filtros, asesores]);
 
   if (isAuthenticated === null) {
     return <div className="min-h-screen bg-slate-950" />;
@@ -158,6 +168,9 @@ export default function AdminDashboardPage() {
         {mostrarRankingAsesores && (
           <AdvisorLeaderboard ranking={resultadoAnalitica.ranking} />
         )}
+
+        {/* Sección Gerencial: Encuesta de Experiencia (NPS, Motivos y Productos Faltantes) */}
+        <ExperienceInsightsSection resumen={resumenEncuestas} />
       </main>
     </div>
   );

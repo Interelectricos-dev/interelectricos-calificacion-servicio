@@ -5,6 +5,7 @@ import { DeviceRateLimiterService, RateLimitStatus } from './rate-limiter.servic
 export interface SubmitRatingRequest {
   asesorId: string;
   estrellas: number;
+  etiquetas?: string[];
   comentario?: string;
   bypassCooldown?: boolean;
 }
@@ -40,7 +41,7 @@ export class CalificacionService {
    * Procesa y registra la calificación de un cliente
    */
   async submitRating(request: SubmitRatingRequest): Promise<SubmitRatingResult> {
-    const { asesorId, estrellas, comentario, bypassCooldown } = request;
+    const { asesorId, estrellas, etiquetas, comentario, bypassCooldown } = request;
 
     if (!asesorId || asesorId.trim() === '') {
       return { success: false, error: 'Debe especificarse el asesor a calificar.' };
@@ -66,13 +67,15 @@ export class CalificacionService {
       }
     }
 
-    // 3. Sanitizar comentario
+    // 3. Sanitizar comentario y etiquetas
+    const cleanEtiquetas = CalificacionDomainRules.sanitizeEtiquetas(etiquetas);
     const cleanComentario = CalificacionDomainRules.sanitizeComentario(comentario) || undefined;
     const deviceId = this.rateLimiter.getOrCreateDeviceId();
 
     const dto: SubmitCalificacionDTO = {
       asesorId,
       estrellas,
+      etiquetas: cleanEtiquetas,
       comentario: cleanComentario,
       deviceId,
     };

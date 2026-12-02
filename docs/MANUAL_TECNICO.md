@@ -66,18 +66,34 @@ Almacena el catálogo de personal de atención presencial y puntos de atención 
 | `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca temporal de creación |
 
 ### 3.2. Tabla `calificaciones`
-Almacena las evaluaciones individuales emitidas por los clientes.
+Almacena las evaluaciones individuales emitidas por los clientes (Paso 1).
 
 | Campo | Tipo | Restricción | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | UUID | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Identificador universal único |
-| `asesor_id` | UUID | REFERENCES asesores(id) ON DELETE CASCADE | Relación foránea con el asesor |
+| `asesor_id` | UUID | REFERENCES asesores(id) ON DELETE CASCADE | Relación foránea con el asesor o punto de atención |
 | `estrellas` | INTEGER | CHECK (`estrellas BETWEEN 1 AND 5`) | Puntuación otorgada (1 a 5 rayos) |
+| `etiquetas` | TEXT[] | NOT NULL, DEFAULT `'{}'` | Etiquetas rápidas de 1 toque seleccionadas por el cliente |
 | `comentario` | TEXT | NULLABLE | Texto de retroalimentación (máx. 500) |
 | `device_id` | VARCHAR(100) | NULLABLE | Hash anónimo de control de concurrencia |
 | `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca temporal de la calificación |
 
-### 3.3. Políticas de Seguridad a Nivel de Fila (Row Level Security - RLS)
+### 3.3. Tabla `encuestas_experiencia`
+Almacena las respuestas opcionales de la encuesta ejecutiva de Gerencia (Paso 2 o ruta directa `/encuesta`).
+
+| Campo | Tipo | Restricción | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id` | UUID | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Identificador universal único |
+| `calificacion_id` | UUID | REFERENCES calificaciones(id) ON DELETE SET NULL | Vínculo opcional con la calificación del Paso 1 |
+| `asesor_id` | UUID | REFERENCES asesores(id) ON DELETE SET NULL | Contexto opcional del QR que originó la encuesta |
+| `motivos_compra` | TEXT[] | NOT NULL, DEFAULT `'{}'` | Razones de elección y atributos destacados |
+| `falto_producto` | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica si el cliente no encontró un producto requerido |
+| `producto_faltante` | TEXT | NULLABLE | Descripción del producto faltante (máx. 250) |
+| `nps` | SMALLINT | CHECK (`nps BETWEEN 1 AND 10`) | Probabilidad de recomendación (Net Promoter Score) |
+| `device_id` | VARCHAR(100) | NULLABLE | Hash anónimo del dispositivo |
+| `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca temporal del envío |
+
+### 3.4. Políticas de Seguridad a Nivel de Fila (Row Level Security - RLS)
 
 * **Lectura de Asesores:** Acceso público de solo lectura (`SELECT`) para resolver la carga del formulario móvil del cliente mediante el `codigo_slug`.
 * **Inserción de Calificaciones:** Acceso público de solo inserción (`INSERT`) garantizando que los clientes puedan emitir su evaluación sin requerir sesiones ni fricción.
@@ -152,6 +168,11 @@ Para garantizar la integridad y coherencia funcional, el sistema implementa expl
 * El catálogo `asesores` diferencia entre colaboradores individuales (`tipo = 'asesor'`) y puntos operativos de servicio (`tipo = 'punto_atencion'`, ej. *Ventanilla de Entregas*).
 * Los puntos de atención quedan excluidos automáticamente del Ranking de Desempeño de Asesores para evitar comparaciones sesgadas y se presentan en un módulo independiente de indicadores operativos.
 * Un mismo cliente puede evaluar a su asesor en mostrador y posteriormente a Ventanilla en el mismo día, dado que el control de frecuencia (`RN-05`) opera de forma aislada por identificador evaluado.
+
+### RN-11: Divulgación Progresiva y Control de Frecuencia de Encuesta de Gerencia
+* La calificación del servicio se registra de forma inmediata en el Paso 1 (1 a 5 rayos, etiquetas rápidas opcionales y comentario), sin exigir respuestas adicionales para guardar el voto.
+* El Paso 2 (Encuesta de Experiencia: motivos de elección, reporte de producto faltante y escala NPS 1 a 10) es estrictamente opcional y cuenta con un control de frecuencia de **15 días por dispositivo** (`ie_gerencia_survey_cd`) para evitar fatiga cuando el cliente escanea tanto el QR del asesor como el de ventanilla en la misma visita o realiza compras frecuentes.
+* La fórmula oficial de NPS aplicada en el tablero ejecutivo es: $\text{NPS} = \%\text{Promotores (9-10)} - \%\text{Detractores (1-6)}$.
 
 ---
 

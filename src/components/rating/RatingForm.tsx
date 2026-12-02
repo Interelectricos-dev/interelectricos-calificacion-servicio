@@ -3,6 +3,8 @@
 import React from 'react';
 import { useRatingFlow } from '@/hooks/useRatingFlow';
 import { RatingStars } from './RatingStars';
+import { PostRatingSurveyCard } from './PostRatingSurveyCard';
+import { ETIQUETAS_RAPIDAS } from '@/modules/calificaciones';
 import { CheckCircle2, AlertCircle, Sparkles, RotateCcw, PackageCheck } from 'lucide-react';
 import { ENV } from '@/config/env';
 
@@ -24,15 +26,19 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
     isLoadingAsesor,
     estrellas,
     setEstrellas,
+    etiquetas,
+    toggleEtiqueta,
     comentario,
     setComentario,
     isSubmitting,
     error,
     submitted,
+    savedCalificacionId,
+    canShowSurvey,
     cooldown,
     submitRating,
     resetForTesting,
-  } = useRatingFlow({ asesorIdentifier });
+  } = useRatingFlow({ asesorIdentifier, isTestingMode });
 
   // 1. Estado: Cargando datos del asesor
   if (isLoadingAsesor) {
@@ -62,24 +68,32 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
     );
   }
 
-  // 3. Estado: Calificación enviada con éxito
+  // 3. Estado: Calificación enviada con éxito (+ Paso 2 opcional de Gerencia con memoria de 15 días)
   if (submitted) {
     return (
-      <div className="min-h-[380px] flex flex-col items-center justify-center p-8 text-center animate-fadeIn">
-        <div className="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-4 shadow-inner">
-          <CheckCircle2 className="w-10 h-10 stroke-[2.2]" />
+      <div className="min-h-[380px] flex flex-col items-center justify-center p-6 sm:p-7 text-center animate-fadeIn">
+        <div className="w-14 h-14 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-3 shadow-inner">
+          <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
         </div>
-        <h2 className="text-xl font-bold text-gray-900 mb-2">¡Muchas gracias!</h2>
+        <h2 className="text-xl font-bold text-gray-900 mb-1.5">¡Muchas gracias!</h2>
         <p className="text-gray-600 text-xs sm:text-sm max-w-xs leading-relaxed">
           Tu calificación ha sido registrada. Tu opinión nos ayuda a brindarte siempre el mejor servicio en {ENV.companyName}.
         </p>
+
+        {/* Paso 2 opcional: Encuesta corta de Gerencia (solo si aplica cooldown inteligente) */}
+        {canShowSurvey && (
+          <PostRatingSurveyCard
+            calificacionId={savedCalificacionId}
+            asesorId={asesor.id}
+          />
+        )}
 
         {/* Solo visible en modo de prueba administrativo */}
         {isTestingMode && (
           <button
             type="button"
             onClick={resetForTesting}
-            className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition py-1.5 px-3 rounded-lg border border-dashed border-slate-300 hover:border-slate-400 bg-white"
+            className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition py-1.5 px-3 rounded-lg border border-dashed border-slate-300 hover:border-slate-400 bg-white cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-amber-500" />
             <span>Volver a probar calificación</span>
@@ -90,6 +104,8 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
   }
 
   const isPuntoAtencion = asesor.tipo === 'punto_atencion';
+  const tagsCatalog = ETIQUETAS_RAPIDAS[isPuntoAtencion ? 'punto_atencion' : 'asesor'];
+  const activeTags = estrellas >= 4 ? tagsCatalog.positivas : tagsCatalog.mejorar;
 
   return (
     <div className="w-full flex flex-col">
@@ -172,6 +188,40 @@ export function RatingForm({ asesorIdentifier, isTestingMode = false }: RatingFo
               onChange={setEstrellas}
               disabled={isSubmitting}
             />
+
+            {/* Etiquetas rápidas de 1 toque (diferenciadas por Asesor vs Ventanilla y por nivel de nota) */}
+            {estrellas > 0 && (
+              <div className="flex flex-col gap-2 animate-fadeIn">
+                <span className="text-xs font-semibold text-slate-700 text-center">
+                  {estrellas >= 4
+                    ? '¿Qué fue lo que más te gustó?'
+                    : '¿Qué podemos mejorar?'}
+                  <span className="text-slate-400 font-normal ml-1">(Opcional)</span>
+                </span>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  {activeTags.map((tag) => {
+                    const isSelected = etiquetas.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={() => toggleEtiqueta(tag)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                          isSelected
+                            ? estrellas >= 4
+                              ? 'bg-slate-900 text-[#f2e205] border-slate-900 shadow-2xs'
+                              : 'bg-amber-500 text-slate-950 border-amber-500 shadow-2xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-white'
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Campo de comentario opcional */}
             <div className="flex flex-col gap-1.5">
