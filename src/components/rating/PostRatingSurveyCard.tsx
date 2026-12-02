@@ -31,6 +31,8 @@ export function PostRatingSurveyCard({
 }: PostRatingSurveyCardProps) {
   const [step, setStep] = useState<SurveyStep>(standalone ? 'form' : 'prompt');
   const [motivos, setMotivos] = useState<string[]>([]);
+  const [otroSelected, setOtroSelected] = useState(false);
+  const [otroTexto, setOtroTexto] = useState('');
   const [faltoProducto, setFaltoProducto] = useState<boolean | null>(null);
   const [productoFaltante, setProductoFaltante] = useState('');
   const [nps, setNps] = useState<number | null>(null);
@@ -58,8 +60,14 @@ export function PostRatingSurveyCard({
     e.preventDefault();
     setError(null);
 
+    const motivosFinales = [...motivos];
+    if (otroSelected) {
+      const cleanOtro = otroTexto.trim().slice(0, 70);
+      motivosFinales.push(cleanOtro ? `Otro: ${cleanOtro}` : 'Otro');
+    }
+
     const hasAnyAnswer =
-      motivos.length > 0 ||
+      motivosFinales.length > 0 ||
       faltoProducto !== null ||
       nps !== null ||
       sugerencia.trim().length > 0;
@@ -74,7 +82,7 @@ export function PostRatingSurveyCard({
       const result = await encuestaService.submitEncuesta({
         calificacionId,
         asesorId,
-        motivosCompra: motivos,
+        motivosCompra: motivosFinales,
         faltoProducto: faltoProducto === true,
         productoFaltante: faltoProducto === true ? productoFaltante : null,
         nps,
@@ -208,7 +216,37 @@ export function PostRatingSurveyCard({
               </button>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => {
+              setOtroSelected((prev) => {
+                if (prev) setOtroTexto('');
+                return !prev;
+              });
+            }}
+            className={`px-3.5 py-2 rounded-full text-sm font-semibold border transition cursor-pointer ${
+              otroSelected
+                ? 'bg-slate-900 text-[#f2e205] border-slate-900 shadow-2xs'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-white'
+            }`}
+          >
+            Otro
+          </button>
         </div>
+
+        {otroSelected && (
+          <div className="mt-3 animate-fadeIn">
+            <input
+              type="text"
+              maxLength={70}
+              value={otroTexto}
+              onChange={(e) => setOtroTexto(e.target.value)}
+              placeholder="¿Cuál otro motivo? (Ej. Horario, crédito, garantía...)"
+              className="w-full text-base rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
+            />
+          </div>
+        )}
       </div>
 
       {/* Bloque 2: Producto faltante / venta perdida (Q4) */}

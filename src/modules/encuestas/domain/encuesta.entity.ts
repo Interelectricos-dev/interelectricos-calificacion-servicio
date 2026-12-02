@@ -26,12 +26,11 @@ export interface SubmitEncuestaDTO {
  * Opciones unificadas (fusionando preguntas 2 y 3 de la encuesta de Gerencia)
  */
 export const MOTIVOS_COMPRA_OPCIONES: string[] = [
-  'Atención y asesoría',
-  'Precios / condiciones',
-  'Disponibilidad y variedad',
-  'Calidad de productos',
-  'Rapidez en la atención',
-  'Cercanía / ubicación',
+  'Atención',
+  'Precios',
+  'Variedad',
+  'Calidad',
+  'Ubicación',
   'Recomendación',
 ];
 
