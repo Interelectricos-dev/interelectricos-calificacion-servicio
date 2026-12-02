@@ -163,7 +163,7 @@ export default function QrCenterPage() {
         <style>{`
           @media print {
             @page {
-              size: 62mm ${includeStickerHeader ? '95mm' : '66mm'};
+              size: 62mm ${includeStickerHeader ? '100mm' : '66mm'};
               margin: 0mm;
             }
           }
@@ -375,7 +375,7 @@ export default function QrCenterPage() {
               <div className="flex flex-col leading-tight">
                 <span className="text-xs font-bold text-slate-800">Incluir logo B/N y pregunta</span>
                 <span className="text-[10px] text-slate-400">
-                  {includeStickerHeader ? 'Alto 9.5 cm (recomendado)' : 'Solo QR + ID (alto 6.6 cm)'}
+                  {includeStickerHeader ? 'Alto 10 cm (recomendado)' : 'Solo QR + ID (alto 6.6 cm)'}
                 </span>
               </div>
             </label>
@@ -388,7 +388,7 @@ export default function QrCenterPage() {
               <span className="text-xs font-black text-slate-900">
                 {isStickerMode
                   ? includeStickerHeader
-                    ? 'Rollo 62 mm · 6.2 × 9.5 cm'
+                    ? 'Rollo 62 mm · 6.2 × 10 cm'
                     : 'Rollo 62 mm · 6.2 × 6.6 cm'
                   : 'Estándar: 9 × 11 cm'}
               </span>
@@ -422,14 +422,14 @@ export default function QrCenterPage() {
                 <div
                   key={asesor.id}
                   className={`w-full flex flex-col items-center gap-2 print:w-[62mm] print:gap-0 print:break-after-page last:print:break-after-auto print:break-inside-avoid ${
-                    includeStickerHeader ? 'print:h-[95mm]' : 'print:h-[66mm]'
+                    includeStickerHeader ? 'print:h-[100mm]' : 'print:h-[66mm]'
                   }`}
                 >
-                  {/* Etiqueta 62mm x 95mm (con logo B/N y pregunta) o 62mm x 66mm (solo QR) */}
+                  {/* Etiqueta 62mm x 100mm (con logo B/N y pregunta grande) o 62mm x 66mm (solo QR) */}
                   <div
                     className={`w-full max-w-[234px] print:max-w-none print:w-[62mm] bg-white rounded-2xl print:rounded-none border border-slate-300 print:border-0 p-3 print:px-[4mm] print:py-[3mm] flex flex-col items-center justify-center text-center shadow-xs print:shadow-none box-border ${
                       includeStickerHeader
-                        ? 'gap-2 print:gap-[2mm] print:h-[95mm]'
+                        ? 'gap-2 print:gap-[2mm] print:h-[100mm]'
                         : 'gap-2 print:gap-[1.5mm] print:h-[66mm]'
                     }`}
                   >
@@ -439,12 +439,14 @@ export default function QrCenterPage() {
                         <img
                           src="/images/logo-interelectricos-bw.png"
                           alt={ENV.companyName}
-                          className="w-[204px] print:w-[54mm] h-auto object-contain mb-1.5 print:mb-[1.5mm]"
+                          className="w-[204px] print:w-[54mm] h-auto object-contain mb-2 print:mb-[2mm]"
                         />
-                        <h3 className="font-black text-black tracking-tight leading-tight text-[13px] print:text-[10.5pt]">
-                          {isPunto ? '¿Cómo fue tu entrega hoy?' : '¿Cómo fue tu atención hoy?'}
+                        <h3 className="font-black text-black tracking-tight leading-[1.1] text-[18px] print:text-[15pt]">
+                          ¿Cómo fue tu
+                          <br />
+                          {isPunto ? 'entrega hoy?' : 'atención hoy?'}
                         </h3>
-                        <p className="text-black font-bold leading-tight text-[10px] mt-0.5 print:text-[7.5pt] print:mt-[0.5mm]">
+                        <p className="text-black font-bold leading-tight text-[12px] mt-1 print:text-[9.2pt] print:mt-[1mm]">
                           Escanea con tu celular y califica
                         </p>
                       </div>
@@ -518,18 +520,18 @@ export default function QrCenterPage() {
                             alt={ENV.companyName}
                             className="object-contain h-7 mb-1 print:h-[8.5mm] print:mb-[1mm]"
                           />
-                          <h3 className="font-black text-slate-900 tracking-tight leading-tight text-sm print:text-[10.5pt]">
+                          <h3 className="font-black text-slate-900 tracking-tight leading-tight text-base print:text-[12.5pt]">
                             {isPunto ? '¿Cómo fue la entrega de tu pedido?' : '¿Cómo fue tu atención hoy?'}
                           </h3>
-                          <p className="text-slate-500 font-medium leading-tight text-[11px] mt-0.5 print:text-[7.5pt] print:mt-[0.5mm]">
+                          <p className="text-slate-600 font-semibold leading-tight text-xs mt-0.5 print:text-[9pt] print:mt-[0.5mm]">
                             {isPunto
                               ? 'Escanea con tu celular y califica tu entrega'
                               : 'Escanea con tu celular y califica'}
                           </p>
                         </div>
 
-                        {/* QR Vectorial Centrado (66mm x 66mm en impresión) */}
-                        <div className="p-2 print:p-[2.5mm] bg-white rounded-xl border border-slate-200/90 flex flex-col items-center">
+                        {/* QR Vectorial Centrado (64mm x 64mm en impresión) */}
+                        <div className="p-2 print:p-[2mm] bg-white rounded-xl border border-slate-200/90 flex flex-col items-center">
                           <QRCodeSVG
                             ref={(el) => {
                               svgRefs.current[asesor.id] = el;
@@ -538,7 +540,7 @@ export default function QrCenterPage() {
                             size={200}
                             level="H"
                             includeMargin={false}
-                            className="w-[196px] h-[196px] print:w-[66mm] print:h-[66mm]"
+                            className="w-[196px] h-[196px] print:w-[64mm] print:h-[64mm]"
                           />
                           <span className="text-slate-600 font-mono font-semibold text-[10px] mt-1.5 print:text-[7.5pt] print:mt-[1.5mm] leading-none">
                             ID: {asesor.codigoSlug}

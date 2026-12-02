@@ -10,7 +10,7 @@ const CARD_WIDTH = 1063;          // 9.0 cm @ 300 DPI
 const CARD_HEIGHT = 1300;         // 11.0 cm @ 300 DPI
 const STICKER_WIDTH = 732;        // 6.2 cm (62 mm) @ 300 DPI
 const STICKER_HEIGHT_COMPACT = 780;  // 6.6 cm (66 mm) @ 300 DPI (solo QR + ID)
-const STICKER_HEIGHT_FULL = 1122;    // 9.5 cm (95 mm) @ 300 DPI (Logo B/N + Pregunta + QR + ID)
+const STICKER_HEIGHT_FULL = 1181;    // 10.0 cm (100 mm) @ 300 DPI (Logo B/N + Pregunta grande + QR + ID)
 
 export type QrExportFormat = 'card-9x11' | 'sticker-62mm';
 
@@ -100,33 +100,35 @@ export async function renderQrStickerToPngBlob({
     try {
       const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
       const maxLogoW = 638;
-      const maxLogoH = 124;
+      const maxLogoH = 122;
       const ratio = Math.min(maxLogoW / bwLogo.naturalWidth, maxLogoH / bwLogo.naturalHeight);
       const drawW = bwLogo.naturalWidth * ratio;
       const drawH = bwLogo.naturalHeight * ratio;
       const drawX = (STICKER_WIDTH - drawW) / 2;
-      ctx.drawImage(bwLogo, drawX, 42, drawW, drawH);
+      ctx.drawImage(bwLogo, drawX, 34, drawW, drawH);
     } catch {
       ctx.fillStyle = '#000000';
       ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 118);
+      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 110);
     }
 
     const isPunto = asesor.tipo === 'punto_atencion';
-    const titleText = isPunto ? '¿Cómo fue tu entrega hoy?' : '¿Cómo fue tu atención hoy?';
+    const line1 = '¿Cómo fue tu';
+    const line2 = isPunto ? 'entrega hoy?' : 'atención hoy?';
     const subtitleText = 'Escanea con tu celular y califica';
 
-    // 2. Pregunta principal y subtítulo en negro puro (#000000) de alto contraste
+    // 2. Pregunta principal grande en 2 líneas y subtítulo en negro puro (#000000)
     ctx.textAlign = 'center';
     ctx.fillStyle = '#000000';
-    ctx.font = '900 45px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillText(titleText, STICKER_WIDTH / 2, 236);
+    ctx.font = '900 64px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(line1, STICKER_WIDTH / 2, 234);
+    ctx.fillText(line2, STICKER_WIDTH / 2, 302);
 
-    ctx.font = '700 31px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillText(subtitleText, STICKER_WIDTH / 2, 288);
+    ctx.font = '700 37px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(subtitleText, STICKER_WIDTH / 2, 360);
 
-    qrY = 334;
+    qrY = 396;
   }
 
   // QR de 54mm x 54mm (638x638 px @ 300 DPI) con bordes nítidos sin suavizado gris
@@ -137,11 +139,11 @@ export async function renderQrStickerToPngBlob({
 
   // Texto ID en negro puro (#000000) y negrita para máxima nitidez térmica
   const label = `ID: ${asesor.codigoSlug}`;
-  const fontSize = label.length > 26 ? 24 : label.length > 20 ? 27 : 30;
+  const fontSize = label.length > 26 ? 24 : label.length > 20 ? 28 : 32;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#000000';
   ctx.font = `800 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-  ctx.fillText(label, STICKER_WIDTH / 2, includeStickerHeader ? 1044 : 728);
+  ctx.fillText(label, STICKER_WIDTH / 2, includeStickerHeader ? 1106 : 728);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -215,22 +217,22 @@ export async function renderQrCardToPngBlob({
     ? 'Escanea con tu celular y califica tu entrega'
     : 'Escanea con tu celular y califica';
 
-  // 4. Título principal
+  // 4. Título principal más grande y llamativo
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0F172A';
-  ctx.font = `900 ${isPunto ? 40 : 46}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  ctx.fillText(titleText, CARD_WIDTH / 2, 218);
+  ctx.font = `900 ${isPunto ? 46 : 56}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  ctx.fillText(titleText, CARD_WIDTH / 2, 222);
 
-  // 5. Subtítulo
-  ctx.fillStyle = '#64748B';
-  ctx.font = '600 28px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText(subtitleText, CARD_WIDTH / 2, 260);
+  // 5. Subtítulo más legible
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 34px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillText(subtitleText, CARD_WIDTH / 2, 268);
 
   // 6. Marco sutil del QR
   const boxX = 91;
-  const boxY = 296;
+  const boxY = 304;
   const boxW = 881;
-  const boxH = 936;
+  const boxH = 928;
   ctx.save();
   drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 32);
   ctx.fillStyle = '#FFFFFF';
