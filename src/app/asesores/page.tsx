@@ -242,16 +242,9 @@ export default function AsesoresPage() {
                               )}
                             </div>
                             <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-bold text-sm text-slate-900 block truncate">
-                                  {asesor.nombre}
-                                </span>
-                                {isPunto && (
-                                  <span className="text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md shrink-0">
-                                    Ventanilla / Punto
-                                  </span>
-                                )}
-                              </div>
+                              <span className="font-bold text-sm text-slate-900 block truncate">
+                                {asesor.nombre}
+                              </span>
                               <span className="text-[11px] text-slate-400 truncate block">
                                 {asesor.cargo || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial')}
                               </span>
@@ -362,14 +355,7 @@ export default function AsesoresPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-sm text-slate-900 block truncate">{asesor.nombre}</span>
-                            {isPunto && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md">
-                                Ventanilla
-                              </span>
-                            )}
-                          </div>
+                          <span className="font-bold text-sm text-slate-900 block truncate">{asesor.nombre}</span>
                           <span className="text-xs text-slate-400 block truncate">
                             {asesor.cargo || (isPunto ? 'Entrega de Pedidos' : 'Asesor Comercial')}
                           </span>

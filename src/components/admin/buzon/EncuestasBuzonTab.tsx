@@ -464,16 +464,9 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
                       </div>
 
                       <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-sm text-slate-900 leading-tight">
-                            {origen ? origen.nombre : 'Encuesta Directa (/encuesta)'}
-                          </span>
-                          {isPunto && (
-                            <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md">
-                              Ventanilla / Punto
-                            </span>
-                          )}
-                        </div>
+                        <span className="font-bold text-sm text-slate-900 block leading-tight">
+                          {origen ? origen.nombre : 'Encuesta Directa (/encuesta)'}
+                        </span>
                         <span className="text-[11px] text-slate-400 font-medium">
                           {new Date(e.createdAt).toLocaleString('es-CO', {
                             dateStyle: 'medium',
