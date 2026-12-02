@@ -107,26 +107,30 @@ export class EncuestaService {
   }
 
   async submitEncuesta(request: SubmitEncuestaRequest): Promise<SubmitEncuestaResult> {
-    if (!EncuestaDomainRules.isValidNps(request.nps)) {
-      return { success: false, error: 'La escala de recomendación debe estar entre 1 y 10.' };
-    }
-
     const cleanMotivos = EncuestaDomainRules.sanitizeMotivos(request.motivosCompra);
     const cleanProducto = request.faltoProducto
       ? EncuestaDomainRules.sanitizeProductoFaltante(request.productoFaltante)
       : null;
     const cleanSugerencia = EncuestaDomainRules.sanitizeSugerencia(request.sugerencia);
 
-    const hasAnyAnswer =
-      cleanMotivos.length > 0 ||
-      request.faltoProducto ||
-      (request.nps !== null && request.nps !== undefined) ||
-      Boolean(cleanSugerencia);
-
-    if (!hasAnyAnswer) {
+    if (cleanMotivos.length === 0) {
       return {
         success: false,
-        error: 'Selecciona al menos una respuesta antes de enviar.',
+        error: 'Selecciona al menos un motivo por el cual elegiste comprar en Intereléctricos.',
+      };
+    }
+
+    if (request.faltoProducto && !cleanProducto) {
+      return {
+        success: false,
+        error: 'Por favor indica qué producto necesitabas y no encontraste.',
+      };
+    }
+
+    if (request.nps === null || request.nps === undefined || !EncuestaDomainRules.isValidNps(request.nps)) {
+      return {
+        success: false,
+        error: 'Selecciona una calificación del 1 al 10 sobre qué tan probable es que nos recomiendes.',
       };
     }
 

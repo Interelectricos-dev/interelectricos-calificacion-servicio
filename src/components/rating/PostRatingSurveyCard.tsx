@@ -46,6 +46,7 @@ export function PostRatingSurveyCard({
   };
 
   const toggleMotivo = (motivo: string) => {
+    setError(null);
     setMotivos((prev) =>
       prev.includes(motivo) ? prev.filter((item) => item !== motivo) : [...prev, motivo]
     );
@@ -60,21 +61,38 @@ export function PostRatingSurveyCard({
     e.preventDefault();
     setError(null);
 
+    // 1. Validar motivo de elección (obligatorio)
+    if (motivos.length === 0 && !otroSelected) {
+      setError('Por favor selecciona al menos un motivo por el cual elegiste comprar en Intereléctricos.');
+      return;
+    }
+
+    if (otroSelected && otroTexto.trim().length === 0) {
+      setError('Por favor escribe cuál fue el otro motivo de tu compra.');
+      return;
+    }
+
+    // 2. Validar pregunta de producto faltante (obligatoria)
+    if (faltoProducto === null) {
+      setError('Por favor indícanos si encontraste todos los productos que necesitabas.');
+      return;
+    }
+
+    if (faltoProducto === true && productoFaltante.trim().length === 0) {
+      setError('Por favor escríbenos qué producto necesitabas y no encontraste.');
+      return;
+    }
+
+    // 3. Validar NPS 1 a 10 (obligatorio)
+    if (nps === null) {
+      setError('Por favor selecciona del 1 al 10 qué tan probable es que nos recomiendes.');
+      return;
+    }
+
     const motivosFinales = [...motivos];
     if (otroSelected) {
       const cleanOtro = otroTexto.trim().slice(0, 70);
-      motivosFinales.push(cleanOtro ? `Otro: ${cleanOtro}` : 'Otro');
-    }
-
-    const hasAnyAnswer =
-      motivosFinales.length > 0 ||
-      faltoProducto !== null ||
-      nps !== null ||
-      sugerencia.trim().length > 0;
-
-    if (!hasAnyAnswer) {
-      setError('Selecciona o escribe al menos una respuesta para enviar.');
-      return;
+      motivosFinales.push(`Otro: ${cleanOtro}`);
     }
 
     setIsSubmitting(true);
@@ -190,10 +208,10 @@ export function PostRatingSurveyCard({
           </span>
           <div className="min-w-0">
             <label className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
-              ¿Por qué elegiste comprar en {ENV.companyName}?
+              ¿Por qué elegiste comprar en {ENV.companyName}? <span className="text-red-500">*</span>
             </label>
             <span className="block text-xs text-slate-500 font-normal mt-0.5">
-              Puedes seleccionar varias opciones
+              Selecciona al menos una opción
             </span>
           </div>
         </div>
@@ -220,6 +238,7 @@ export function PostRatingSurveyCard({
           <button
             type="button"
             onClick={() => {
+              setError(null);
               setOtroSelected((prev) => {
                 if (prev) setOtroTexto('');
                 return !prev;
@@ -241,7 +260,10 @@ export function PostRatingSurveyCard({
               type="text"
               maxLength={70}
               value={otroTexto}
-              onChange={(e) => setOtroTexto(e.target.value)}
+              onChange={(e) => {
+                setError(null);
+                setOtroTexto(e.target.value);
+              }}
               placeholder="¿Cuál otro motivo? (Ej. Horario, crédito, garantía...)"
               className="w-full text-base rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
             />
@@ -256,7 +278,7 @@ export function PostRatingSurveyCard({
             <PackageX className="w-4 h-4" />
           </span>
           <label className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
-            ¿Hubo algún producto que necesitabas y no encontraste?
+            ¿Hubo algún producto que necesitabas y no encontraste? <span className="text-red-500">*</span>
           </label>
         </div>
 
@@ -264,6 +286,7 @@ export function PostRatingSurveyCard({
           <button
             type="button"
             onClick={() => {
+              setError(null);
               setFaltoProducto(false);
               setProductoFaltante('');
             }}
@@ -277,7 +300,10 @@ export function PostRatingSurveyCard({
           </button>
           <button
             type="button"
-            onClick={() => setFaltoProducto(true)}
+            onClick={() => {
+              setError(null);
+              setFaltoProducto(true);
+            }}
             className={`min-h-[44px] py-2.5 px-3 rounded-xl text-sm font-bold border transition cursor-pointer ${
               faltoProducto === true
                 ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-xs'
@@ -294,7 +320,10 @@ export function PostRatingSurveyCard({
               type="text"
               maxLength={250}
               value={productoFaltante}
-              onChange={(e) => setProductoFaltante(e.target.value)}
+              onChange={(e) => {
+                setError(null);
+                setProductoFaltante(e.target.value);
+              }}
               placeholder="¿Cuál(es) producto(s) buscabas? (Ej. Breaker 3x60A...)"
               className="w-full text-base rounded-xl border border-amber-300 bg-white px-3.5 py-3 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
             />
@@ -309,7 +338,7 @@ export function PostRatingSurveyCard({
             <ThumbsUp className="w-4 h-4" />
           </span>
           <label className="block text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
-            Del 1 al 10, ¿qué tan probable es que nos recomiendes?
+            Del 1 al 10, ¿qué tan probable es que nos recomiendes? <span className="text-red-500">*</span>
           </label>
         </div>
 
@@ -327,7 +356,10 @@ export function PostRatingSurveyCard({
               <button
                 key={num}
                 type="button"
-                onClick={() => setNps(num)}
+                onClick={() => {
+                  setError(null);
+                  setNps(num);
+                }}
                 className={`h-11 rounded-xl text-base font-black border transition cursor-pointer ${
                   isSelected
                     ? `${selectedColor} scale-105 shadow-xs`
