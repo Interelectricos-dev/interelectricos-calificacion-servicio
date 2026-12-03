@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { encuestaService, MOTIVOS_COMPRA_OPCIONES } from '@/modules/encuestas';
 import {
   Sparkles,
@@ -11,6 +11,7 @@ import {
   PackageX,
   ThumbsUp,
   MessageSquarePlus,
+  RotateCcw,
 } from 'lucide-react';
 import { ENV } from '@/config/env';
 
@@ -20,6 +21,7 @@ interface PostRatingSurveyCardProps {
   calificacionId?: string | null;
   asesorId?: string | null;
   standalone?: boolean;
+  isTestingMode?: boolean;
   onStepChange?: (step: SurveyStep) => void;
 }
 
@@ -27,9 +29,11 @@ export function PostRatingSurveyCard({
   calificacionId = null,
   asesorId = null,
   standalone = false,
+  isTestingMode = false,
   onStepChange,
 }: PostRatingSurveyCardProps) {
   const [step, setStep] = useState<SurveyStep>(standalone ? 'form' : 'prompt');
+  const [alreadyCompleted, setAlreadyCompleted] = useState(false);
   const [motivos, setMotivos] = useState<string[]>([]);
   const [otroSelected, setOtroSelected] = useState(false);
   const [otroTexto, setOtroTexto] = useState('');
@@ -39,6 +43,29 @@ export function PostRatingSurveyCard({
   const [sugerencia, setSugerencia] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // En modo independiente (/encuesta), validar memoria inteligente de 15 días contra duplicados
+  useEffect(() => {
+    if (standalone && !isTestingMode) {
+      setAlreadyCompleted(!encuestaService.canShowSurvey());
+    } else if (isTestingMode) {
+      setAlreadyCompleted(false);
+    }
+  }, [standalone, isTestingMode]);
+
+  const handleResetStandaloneForTesting = () => {
+    encuestaService.resetSurveyCooldown();
+    setAlreadyCompleted(false);
+    setMotivos([]);
+    setOtroSelected(false);
+    setOtroTexto('');
+    setFaltoProducto(null);
+    setProductoFaltante('');
+    setNps(null);
+    setSugerencia('');
+    setError(null);
+    setStep('form');
+  };
 
   const updateStep = (next: SurveyStep) => {
     setStep(next);
@@ -164,6 +191,40 @@ export function PostRatingSurveyCard({
     );
   }
 
+  // Estado Bloqueo Anti-Duplicados (solo en /encuesta cuando ya respondió en los últimos 15 días)
+  if (standalone && alreadyCompleted) {
+    return (
+      <div className="w-full p-7 text-center min-h-[360px] flex flex-col items-center justify-center gap-4 animate-fadeIn">
+        <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center shadow-inner">
+          <CheckCircle2 className="w-10 h-10 stroke-[2.2]" />
+        </div>
+        <div>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+            ¡Tu encuesta ya fue recibida!
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-xs mx-auto leading-relaxed">
+            Ya registramos tus respuestas recientemente. Tu opinión nos ayuda a seguir mejorando en {ENV.companyName}.
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600">
+          <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+          <span>¡Muchas gracias por tu visita!</span>
+        </div>
+
+        {isTestingMode && (
+          <button
+            type="button"
+            onClick={handleResetStandaloneForTesting}
+            className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition py-2 px-3.5 rounded-xl border border-dashed border-slate-300 hover:border-slate-400 bg-white cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4 text-amber-500" />
+            <span>Desbloquear para probar de nuevo</span>
+          </button>
+        )}
+      </div>
+    );
+  }
+
   // Estado Final (solo modo standalone /encuesta)
   if (step === 'done') {
     return (
@@ -177,6 +238,17 @@ export function PostRatingSurveyCard({
         <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-xs mx-auto leading-relaxed">
           Tus respuestas han sido registradas y nos ayudan a mejorar nuestros productos y servicio en {ENV.companyName}.
         </p>
+
+        {isTestingMode && (
+          <button
+            type="button"
+            onClick={handleResetStandaloneForTesting}
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition py-2 px-3.5 rounded-xl border border-dashed border-slate-300 hover:border-slate-400 bg-white cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4 text-amber-500" />
+            <span>Volver a probar encuesta</span>
+          </button>
+        )}
       </div>
     );
   }

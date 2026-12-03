@@ -1,8 +1,16 @@
-import { Asesor } from '@/modules/asesores';
 import { createZipBlob, ZipFileEntry } from './zip';
 
+export type QrTargetKind = 'asesor' | 'punto_atencion' | 'encuesta';
+
+export interface QrPrintableTarget {
+  id: string;
+  codigoSlug: string;
+  nombre: string;
+  tipo: QrTargetKind;
+}
+
 /**
- * Renderizador de Fichas QR en PNG de Alta Resolución (300 DPI: 1063 x 1300 px = 9 x 11 cm)
+ * Renderizador de Fichas QR en PNG de Alta Resolución (300 DPI)
  * Opera 100% en cliente mediante HTML5 Canvas y SVG vectorial para nitidez de imprenta.
  */
 
@@ -15,7 +23,7 @@ const STICKER_HEIGHT_FULL = 1181;    // 10.0 cm (100 mm) @ 300 DPI (Logo B/N + P
 export type QrExportFormat = 'card-9x11' | 'sticker-62mm';
 
 export interface RenderQrCardOptions {
-  asesor: Asesor;
+  asesor: QrPrintableTarget;
   svgElement: SVGSVGElement;
   format?: QrExportFormat;
   includeDashedBorder?: boolean;
@@ -114,9 +122,16 @@ export async function renderQrStickerToPngBlob({
     }
 
     const isPunto = asesor.tipo === 'punto_atencion';
-    const line1 = '¿Cómo fue tu';
-    const line2 = isPunto ? 'entrega hoy?' : 'atención hoy?';
-    const subtitleText = 'Escanea con tu celular y califica';
+    const isEncuesta = asesor.tipo === 'encuesta';
+    const line1 = isEncuesta ? '¡Tu opinión' : '¿Cómo fue tu';
+    const line2 = isEncuesta
+      ? 'nos importa!'
+      : isPunto
+      ? 'entrega hoy?'
+      : 'atención hoy?';
+    const subtitleText = isEncuesta
+      ? 'Escanea y ayúdanos a mejorar'
+      : 'Escanea con tu celular y califica';
 
     // 2. Pregunta principal grande en 2 líneas y subtítulo en negro puro (#000000)
     ctx.textAlign = 'center';
@@ -210,10 +225,15 @@ export async function renderQrCardToPngBlob({
   }
 
   const isPunto = asesor.tipo === 'punto_atencion';
-  const titleText = isPunto
+  const isEncuesta = asesor.tipo === 'encuesta';
+  const titleText = isEncuesta
+    ? '¡Tu opinión nos importa!'
+    : isPunto
     ? '¿Cómo fue la entrega de tu pedido?'
     : '¿Cómo fue tu atención hoy?';
-  const subtitleText = isPunto
+  const subtitleText = isEncuesta
+    ? 'Escanea y ayúdanos a mejorar'
+    : isPunto
     ? 'Escanea con tu celular y califica tu entrega'
     : 'Escanea con tu celular y califica';
 
@@ -286,7 +306,7 @@ export async function downloadSingleQrPng(options: RenderQrCardOptions) {
 }
 
 export async function downloadQrBatchZip(
-  items: Array<{ asesor: Asesor; svgElement: SVGSVGElement }>,
+  items: Array<{ asesor: QrPrintableTarget; svgElement: SVGSVGElement }>,
   includeDashedBorder = true,
   format: QrExportFormat = 'card-9x11',
   includeStickerHeader = true

@@ -124,10 +124,10 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
-            href="/encuesta"
+            href="/encuesta?mode=test"
             target="_blank"
             className="text-xs font-bold text-slate-700 hover:text-slate-950 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg inline-flex items-center gap-1.5 transition"
-            title="Abrir enlace directo de encuesta (/encuesta)"
+            title="Probar enlace directo de encuesta (/encuesta en Modo Test)"
           >
             <span>Enlace /encuesta</span>
             <ExternalLink className="w-3 h-3" />

@@ -1,9 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { PostRatingSurveyCard } from '@/components/rating/PostRatingSurveyCard';
 import { ENV } from '@/config/env';
+
+function EncuestaContent() {
+  const searchParams = useSearchParams();
+  const isTestingMode = searchParams.get('mode') === 'test';
+
+  return <PostRatingSurveyCard standalone isTestingMode={isTestingMode} />;
+}
 
 export default function EncuestaDirectaPage() {
   return (
@@ -22,7 +30,15 @@ export default function EncuestaDirectaPage() {
 
       {/* Tarjeta Móvil con Encuesta Corta de Experiencia */}
       <div className="w-full max-w-md mx-auto bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden my-auto">
-        <PostRatingSurveyCard standalone />
+        <Suspense
+          fallback={
+            <div className="p-12 text-center text-slate-400 text-sm">
+              Cargando encuesta...
+            </div>
+          }
+        >
+          <EncuestaContent />
+        </Suspense>
       </div>
 
       {/* Footer */}

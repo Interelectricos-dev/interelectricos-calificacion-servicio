@@ -5,6 +5,19 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ---
 
+## [2.6.0] - 2026-12-03
+### Agregado
+* **Código QR Independiente para Encuesta de Experiencia (`/encuesta`) en `/qr`:**
+  * Inclusión del ítem *Encuesta de Experiencia* en el Centro de Fichas QR con el encabezado *"¡Tu opinión nos importa!"*, compatible con Ficha Carta (`9 × 11 cm`), Pegatina Térmica con logo B/N (`62 × 100 mm`), Pegatina Solo QR (`62 × 66 mm`), impresión directa y exportación PNG/ZIP.
+* **Control Anti-Duplicados Bidireccional en `/encuesta`:**
+  * Validación automática contra la memoria de 15 días (`ie_gerencia_survey_cd`) en la ruta directa `/encuesta` para impedir envíos repetidos tanto si el cliente ya respondió desde `/encuesta` como desde el Paso 2 de `/calificar`, reservando el parámetro `?mode=test` para pruebas internas desde el panel administrativo.
+
+### Mejorado
+* **Selección Limpia por Defecto en `/qr`:**
+  * Todos los registros inician desmarcados para imprimir o descargar exclusivamente los códigos QR requeridos (manteniendo la opción de *Seleccionar Todos* en un clic).
+
+---
+
 ## [2.5.0] - 2026-12-02
 ### Agregado
 * **Modo Pegatina Térmica 62 mm (`Logo B/N + Pregunta + QR` o `Solo QR`) en `/qr` y Modal Rápido:**
