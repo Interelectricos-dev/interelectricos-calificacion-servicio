@@ -39,14 +39,12 @@ export function AdminHeader({
       href: '/asesores',
       icon: Users,
       isActive: pathname === '/asesores',
-      count: totalAsesores,
     },
     {
       label: 'Buzón',
       href: '/buzon',
       icon: MessageSquare,
       isActive: pathname === '/buzon',
-      count: totalCalificaciones,
     },
     {
       label: 'Fichas QR',
@@ -88,17 +86,6 @@ export function AdminHeader({
                 >
                   <Icon className="w-4 h-4" />
                   <span>{item.label}</span>
-                  {item.count !== undefined && (
-                    <span
-                      className={`text-[11px] px-1.5 py-0.5 rounded-full font-mono leading-none ${
-                        item.isActive
-                          ? 'bg-slate-950/15 text-slate-950'
-                          : 'bg-slate-800 text-slate-300'
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  )}
                 </Link>
               );
             })}
