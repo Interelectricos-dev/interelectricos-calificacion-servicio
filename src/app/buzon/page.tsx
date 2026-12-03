@@ -207,10 +207,10 @@ export default function BuzonPage() {
         {/* Cabecera y Pestañas (Calificaciones vs Encuestas de Experiencia) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               Buzón de Opiniones y Encuestas
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Auditoría cualitativa en tiempo real de calificaciones en mostrador/ventanilla y encuestas de experiencia.
             </p>
           </div>
@@ -218,7 +218,7 @@ export default function BuzonPage() {
           {activeTab === 'calificaciones' && (
             <button
               onClick={handleExportCSV}
-              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
+              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
             >
               <Download className="w-4 h-4 text-[#f2e205]" />
               <span>Exportar CSV ({filteredCalificaciones.length})</span>
@@ -231,7 +231,7 @@ export default function BuzonPage() {
           <button
             type="button"
             onClick={() => setActiveTab('calificaciones')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 transition cursor-pointer ${
               activeTab === 'calificaciones'
                 ? 'bg-slate-950 text-[#f2e205] shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -240,7 +240,7 @@ export default function BuzonPage() {
             <MessageSquare className="w-4 h-4" />
             <span>Calificaciones</span>
             <span
-              className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+              className={`text-xs px-1.5 py-0.5 rounded-full font-mono leading-none ${
                 activeTab === 'calificaciones'
                   ? 'bg-[#f2e205]/20 text-[#f2e205]'
                   : 'bg-slate-100 text-slate-500'
@@ -253,7 +253,7 @@ export default function BuzonPage() {
           <button
             type="button"
             onClick={() => setActiveTab('encuestas')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 transition cursor-pointer ${
               activeTab === 'encuestas'
                 ? 'bg-slate-950 text-[#f2e205] shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -262,7 +262,7 @@ export default function BuzonPage() {
             <ClipboardList className="w-4 h-4" />
             <span>Encuestas de Experiencia</span>
             <span
-              className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+              className={`text-xs px-1.5 py-0.5 rounded-full font-mono leading-none ${
                 activeTab === 'encuestas'
                   ? 'bg-[#f2e205]/20 text-[#f2e205]'
                   : 'bg-slate-100 text-slate-500'
@@ -289,7 +289,7 @@ export default function BuzonPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar por texto de opinión o nombre de asesor..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
               />
             </div>
 
@@ -297,11 +297,11 @@ export default function BuzonPage() {
             <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-48">
               <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <div className="flex flex-col w-full min-w-0">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Área</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Área</span>
                 <select
                   value={filterTipo}
                   onChange={(e) => handleTipoChange(e.target.value as 'todos' | TipoAtencion)}
-                  className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                  className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
                 >
                   <option value="todos">Todas las áreas</option>
                   <option value="asesor">Asesores (Mostrador)</option>
@@ -314,13 +314,13 @@ export default function BuzonPage() {
             <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-56">
               <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <div className="flex flex-col w-full min-w-0">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   {filterTipo === 'punto_atencion' ? 'Punto' : filterTipo === 'asesor' ? 'Asesor' : 'Asesor / Punto'}
                 </span>
                 <select
                   value={filterAsesorId}
                   onChange={(e) => setFilterAsesorId(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                  className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
                 >
                   <option value="todos">
                     {filterTipo === 'punto_atencion'
@@ -371,11 +371,11 @@ export default function BuzonPage() {
             <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-52">
               <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <div className="flex flex-col w-full min-w-0">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Calificación</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Calificación</span>
                 <select
                   value={filterRayos}
                   onChange={(e) => setFilterRayos(e.target.value as 'todos' | '5' | '4' | '3' | '2' | '1')}
-                  className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                  className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
                 >
                   <option value="todos">Todas las valoraciones</option>
                   <option value="5">⚡ 5 Rayos (Excelente)</option>
@@ -391,29 +391,29 @@ export default function BuzonPage() {
           {/* Fila 2: Rango de Fechas (Desde - Hasta) y Botón de Limpiar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+              <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
                 <span>Rango de Fecha:</span>
               </span>
 
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                  <span className="text-[10px] font-medium text-slate-400">Desde:</span>
+                  <span className="text-xs font-medium text-slate-500">Desde:</span>
                   <input
                     type="date"
                     value={fechaDesde}
                     onChange={(e) => setFechaDesde(e.target.value)}
-                    className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                    className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
                   />
                 </div>
 
                 <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                  <span className="text-[10px] font-medium text-slate-400">Hasta:</span>
+                  <span className="text-xs font-medium text-slate-500">Hasta:</span>
                   <input
                     type="date"
                     value={fechaHasta}
                     onChange={(e) => setFechaHasta(e.target.value)}
-                    className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                    className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
                   />
                 </div>
               </div>
@@ -467,10 +467,10 @@ export default function BuzonPage() {
                           )}
                         </div>
                         <div>
-                          <span className="font-bold text-sm text-slate-900 block leading-tight">
+                          <span className="font-bold text-base text-slate-900 block leading-tight">
                             {asesor ? asesor.nombre : 'Registro Desconocido'}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-medium">
+                          <span className="text-xs text-slate-500 font-medium">
                             {new Date(c.createdAt).toLocaleString('es-CO', {
                               dateStyle: 'medium',
                               timeStyle: 'short',
@@ -492,7 +492,7 @@ export default function BuzonPage() {
                         {c.etiquetas.map((tag) => (
                           <span
                             key={tag}
-                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                            className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                               c.estrellas >= 4
                                 ? 'bg-emerald-50/70 text-emerald-800 border-emerald-200/70'
                                 : 'bg-amber-50/80 text-amber-800 border-amber-200/80'
@@ -505,11 +505,11 @@ export default function BuzonPage() {
                     )}
 
                     {c.comentario ? (
-                      <p className="text-xs sm:text-sm text-slate-700 bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/60 leading-relaxed">
+                      <p className="text-sm text-slate-700 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60 leading-relaxed">
                         &ldquo;{c.comentario}&rdquo;
                       </p>
                     ) : (
-                      <span className="text-[11px] text-slate-400 italic">
+                      <span className="text-xs text-slate-400 italic">
                         (Sin comentario de texto)
                       </span>
                     )}

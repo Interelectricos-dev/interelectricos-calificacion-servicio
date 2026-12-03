@@ -31,10 +31,10 @@ export function AdvisorLeaderboard({ ranking }: AdvisorLeaderboardProps) {
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden font-sans">
       <div className="p-5 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+          <h3 className="text-base font-bold text-slate-900 tracking-tight">
             Ranking de Desempeño de Asesores
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-sm text-slate-500 mt-0.5">
             Clasificación ordenada por promedio de satisfacción y volumen de atenciones.
           </p>
         </div>
@@ -53,8 +53,8 @@ export function AdvisorLeaderboard({ ranking }: AdvisorLeaderboardProps) {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-bold uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-5 text-center w-14">Lugar</th>
                 <th className="py-3 px-5">Asesor</th>
@@ -95,7 +95,7 @@ export function AdvisorLeaderboard({ ranking }: AdvisorLeaderboardProps) {
                         <span className="font-bold text-sm text-slate-900 block truncate">
                           {item.asesor.nombre}
                         </span>
-                        <span className="text-[11px] text-slate-400 truncate block">
+                        <span className="text-xs text-slate-500 truncate block">
                           {item.asesor.cargo || 'Asesor Comercial'}
                         </span>
                       </div>
@@ -112,7 +112,7 @@ export function AdvisorLeaderboard({ ranking }: AdvisorLeaderboardProps) {
 
                   {/* CSAT */}
                   <td className="py-3.5 px-5 text-center">
-                    <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                       {item.csat}%
                     </span>
                   </td>

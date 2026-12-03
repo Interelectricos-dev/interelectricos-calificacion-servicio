@@ -126,10 +126,10 @@ export default function AdminDashboardPage() {
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1">
         {/* Título de la Sección Ejecutiva */}
         <div className="mb-5">
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Dashboard Ejecutivo de Calidad
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Analítica de satisfacción, rendimiento de asesores y puntos de atención (mostrador y ventanilla).
           </p>
         </div>

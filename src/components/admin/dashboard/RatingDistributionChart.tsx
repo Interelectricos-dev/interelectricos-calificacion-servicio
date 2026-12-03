@@ -33,14 +33,14 @@ export function RatingDistributionChart({
     <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between font-sans">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+          <h3 className="text-base font-bold text-slate-900 tracking-tight">
             Distribución de Calificaciones
           </h3>
-          <span className="text-[11px] font-bold text-slate-400">
+          <span className="text-xs font-bold text-slate-500">
             {totalCalificaciones} total
           </span>
         </div>
-        <p className="text-xs text-slate-500 mb-5">
+        <p className="text-sm text-slate-500 mb-5">
           Proporción de valoraciones recibidas de 1 a 5 rayos.
         </p>
 
@@ -49,9 +49,9 @@ export function RatingDistributionChart({
           {distribucion.map(({ estrellas, conteo, porcentaje }) => (
             <div key={estrellas} className="flex items-center gap-3">
               {/* Etiqueta de Rayos */}
-              <div className="flex items-center gap-1 w-14 shrink-0 text-xs font-bold text-slate-700">
+              <div className="flex items-center gap-1 w-14 shrink-0 text-sm font-bold text-slate-700">
                 <span>{estrellas}</span>
-                <Zap className="w-3.5 h-3.5 fill-[#f2e205] text-slate-900" />
+                <Zap className="w-4 h-4 fill-[#f2e205] text-slate-900" />
               </div>
 
               {/* Barra de Progreso CSS Nativa (Ultra-rápida, 0ms overhead) */}
@@ -65,16 +65,16 @@ export function RatingDistributionChart({
               </div>
 
               {/* Conteo y Porcentaje */}
-              <div className="w-20 text-right shrink-0">
-                <span className="text-xs font-bold text-slate-900">{porcentaje}%</span>
-                <span className="text-[10px] text-slate-400 ml-1">({conteo})</span>
+              <div className="w-24 text-right shrink-0">
+                <span className="text-sm font-bold text-slate-900">{porcentaje}%</span>
+                <span className="text-xs text-slate-500 ml-1">({conteo})</span>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+      <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
         <span>Zona positiva: 4 y 5 rayos</span>
         <span className="font-semibold text-slate-600">Alta fidelidad</span>
       </div>

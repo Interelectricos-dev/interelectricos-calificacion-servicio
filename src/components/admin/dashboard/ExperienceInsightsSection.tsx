@@ -102,10 +102,10 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
             <ClipboardList className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+            <h3 className="text-base font-bold text-slate-900 tracking-tight">
               Encuesta de Experiencia y Gerencia (Paso 2 Opcional)
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-sm text-slate-500 mt-0.5">
               Indicador NPS (1–10), motivos de elección, productos faltantes y sugerencias de mejora.
             </p>
           </div>
@@ -166,11 +166,11 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
                   ? `${resumen.npsScore > 0 ? '+' : ''}${resumen.npsScore}`
                   : '—'}
               </span>
-              <div className="text-xs text-slate-500 leading-tight">
+              <div className="text-sm text-slate-500 leading-tight">
                 <span className="block font-bold text-slate-700">
                   Promedio: {resumen.totalConNps > 0 ? `${resumen.npsPromedio} / 10` : '—'}
                 </span>
-                <span className="text-[11px]">{resumen.totalConNps} votos NPS</span>
+                <span className="text-xs">{resumen.totalConNps} votos NPS</span>
               </div>
             </div>
 
@@ -201,20 +201,20 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
               </div>
 
               <div className="grid grid-cols-3 gap-2 mt-3 text-center">
-                <div className="bg-white rounded-xl py-1.5 px-1 border border-slate-100">
-                  <span className="text-[10px] font-bold text-emerald-600 block">Promotores</span>
-                  <span className="text-xs font-black text-slate-900">{resumen.promotores.porcentaje}%</span>
-                  <span className="text-[10px] text-slate-400 block">9–10 ({resumen.promotores.conteo})</span>
+                <div className="bg-white rounded-xl py-2 px-1 border border-slate-100">
+                  <span className="text-[11px] font-bold text-emerald-600 block">Promotores</span>
+                  <span className="text-sm font-black text-slate-900">{resumen.promotores.porcentaje}%</span>
+                  <span className="text-[11px] text-slate-500 block">9–10 ({resumen.promotores.conteo})</span>
                 </div>
-                <div className="bg-white rounded-xl py-1.5 px-1 border border-slate-100">
-                  <span className="text-[10px] font-bold text-amber-600 block">Pasivos</span>
-                  <span className="text-xs font-black text-slate-900">{resumen.pasivos.porcentaje}%</span>
-                  <span className="text-[10px] text-slate-400 block">7–8 ({resumen.pasivos.conteo})</span>
+                <div className="bg-white rounded-xl py-2 px-1 border border-slate-100">
+                  <span className="text-[11px] font-bold text-amber-600 block">Pasivos</span>
+                  <span className="text-sm font-black text-slate-900">{resumen.pasivos.porcentaje}%</span>
+                  <span className="text-[11px] text-slate-500 block">7–8 ({resumen.pasivos.conteo})</span>
                 </div>
-                <div className="bg-white rounded-xl py-1.5 px-1 border border-slate-100">
-                  <span className="text-[10px] font-bold text-red-600 block">Detractores</span>
-                  <span className="text-xs font-black text-slate-900">{resumen.detractores.porcentaje}%</span>
-                  <span className="text-[10px] text-slate-400 block">1–6 ({resumen.detractores.conteo})</span>
+                <div className="bg-white rounded-xl py-2 px-1 border border-slate-100">
+                  <span className="text-[11px] font-bold text-red-600 block">Detractores</span>
+                  <span className="text-sm font-black text-slate-900">{resumen.detractores.porcentaje}%</span>
+                  <span className="text-[11px] text-slate-500 block">1–6 ({resumen.detractores.conteo})</span>
                 </div>
               </div>
             </div>
@@ -237,11 +237,11 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
               <div className="flex flex-col gap-2.5">
                 {resumen.motivosTop.slice(0, 7).map((item) => (
                   <div key={item.motivo} className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-sm">
                       <span className="font-semibold text-slate-800 truncate pr-2">{item.motivo}</span>
-                      <span className="font-bold text-slate-600 shrink-0">
+                      <span className="font-bold text-slate-700 shrink-0">
                         {item.porcentaje}%{' '}
-                        <span className="text-[10px] font-normal text-slate-400">({item.conteo})</span>
+                        <span className="text-xs font-normal text-slate-500">({item.conteo})</span>
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
@@ -297,10 +297,10 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
                   {resumen.productosFaltantes.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-white rounded-xl p-2.5 border border-slate-200/80 text-xs"
+                      className="bg-white rounded-xl p-3 border border-slate-200/80 text-sm"
                     >
                       <p className="font-bold text-slate-900 leading-snug">{item.producto}</p>
-                      <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                      <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
                         <span className="truncate">{item.origenNombre}</span>
                         <span className="shrink-0">
                           {new Date(item.fecha).toLocaleDateString('es-CO', {
@@ -349,10 +349,10 @@ export function ExperienceInsightsSection({ resumen }: ExperienceInsightsSection
                 {resumen.sugerencias.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white rounded-xl p-3 border border-slate-200/80 text-xs flex flex-col justify-between gap-2"
+                    className="bg-white rounded-xl p-3.5 border border-slate-200/80 text-sm flex flex-col justify-between gap-2"
                   >
                     <p className="text-slate-800 leading-relaxed">&ldquo;{item.sugerencia}&rdquo;</p>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1.5 border-t border-slate-100">
+                    <div className="flex items-center justify-between text-xs text-slate-500 pt-1.5 border-t border-slate-100">
                       <span className="font-semibold text-slate-500 truncate">{item.origenNombre}</span>
                       <div className="flex items-center gap-2 shrink-0">
                         {item.nps !== null && item.nps !== undefined && (

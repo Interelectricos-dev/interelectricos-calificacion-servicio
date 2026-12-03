@@ -24,7 +24,7 @@ export function KpiCardsGrid({
       {/* KPI 1: Promedio de Rayos */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between transition hover:shadow-sm">
         <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+          <span className="text-xs font-bold uppercase tracking-wider">
             Promedio de Servicio
           </span>
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 flex items-center justify-center">
@@ -37,13 +37,13 @@ export function KpiCardsGrid({
           </span>
           <span className="text-xs text-slate-400 font-bold">/ 5.0</span>
         </div>
-        <p className="text-[11px] text-slate-400 mt-1 font-medium">Escala de 1 a 5 rayos</p>
+        <p className="text-xs text-slate-500 mt-1.5 font-medium">Escala de 1 a 5 rayos</p>
       </div>
 
       {/* KPI 2: Total Atenciones */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between transition hover:shadow-sm">
         <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+          <span className="text-xs font-bold uppercase tracking-wider">
             Total Evaluaciones
           </span>
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -56,13 +56,13 @@ export function KpiCardsGrid({
           </span>
           <span className="text-xs text-slate-400 font-medium">respuestas</span>
         </div>
-        <p className="text-[11px] text-slate-400 mt-1 font-medium">En el periodo filtrado</p>
+        <p className="text-xs text-slate-500 mt-1.5 font-medium">En el periodo filtrado</p>
       </div>
 
       {/* KPI 3: Satisfacción CSAT */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between transition hover:shadow-sm">
         <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+          <span className="text-xs font-bold uppercase tracking-wider">
             Satisfacción CSAT
           </span>
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -74,13 +74,13 @@ export function KpiCardsGrid({
             {totalCalificaciones > 0 ? `${csatPorcentaje}%` : '0%'}
           </span>
         </div>
-        <p className="text-[11px] text-slate-400 mt-1 font-medium">Votos positivos (4 y 5 rayos)</p>
+        <p className="text-xs text-slate-500 mt-1.5 font-medium">Votos positivos (4 y 5 rayos)</p>
       </div>
 
       {/* KPI 4: Tasa con Comentarios */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between transition hover:shadow-sm">
         <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+          <span className="text-xs font-bold uppercase tracking-wider">
             Tasa de Sugerencias
           </span>
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -92,7 +92,7 @@ export function KpiCardsGrid({
             {totalCalificaciones > 0 ? `${tasaConComentario}%` : '0%'}
           </span>
         </div>
-        <p className="text-[11px] text-slate-400 mt-1 font-medium">Clientes que dejaron texto</p>
+        <p className="text-xs text-slate-500 mt-1.5 font-medium">Clientes que dejaron texto</p>
       </div>
     </section>
   );

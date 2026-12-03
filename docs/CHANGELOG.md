@@ -13,6 +13,9 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
   * Validación automática contra la memoria de 15 días (`ie_gerencia_survey_cd`) en la ruta directa `/encuesta` para impedir envíos repetidos tanto si el cliente ya respondió desde `/encuesta` como desde el Paso 2 de `/calificar`, reservando el parámetro `?mode=test` para pruebas internas desde el panel administrativo.
 
 ### Mejorado
+* **Tipografía Unificada (`Geist`) y Legibilidad del Panel Administrativo:**
+  * Conexión de `--font-geist-sans` y `--font-geist-mono` en `globals.css` para garantizar una tipografía idéntica entre Windows, Android, Huawei e iOS.
+  * Ajuste tipográfico moderado (+1 a +2 px) en filtros, tablas, tarjetas, comentarios del Buzón, sugerencias y controles del panel administrativo, y simplificación del encabezado superior (`AdminHeader.tsx`) eliminando el subtítulo redundante.
 * **Selección Limpia por Defecto en `/qr`:**
   * Todos los registros inician desmarcados para imprimir o descargar exclusivamente los códigos QR requeridos (manteniendo la opción de *Seleccionar Todos* en un clic).
 

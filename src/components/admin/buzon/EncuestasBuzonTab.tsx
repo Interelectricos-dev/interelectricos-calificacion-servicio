@@ -249,7 +249,7 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar producto faltante, texto de 'Otro', sugerencia o asesor..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f2e205] focus:border-slate-900 transition"
             />
           </div>
 
@@ -257,11 +257,11 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-44">
             <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Área</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Área</span>
               <select
                 value={filterArea}
                 onChange={(e) => setFilterArea(e.target.value as FiltroArea)}
-                className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todas</option>
                 <option value="asesor">Asesores</option>
@@ -275,11 +275,11 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-48">
             <ThumbsUp className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Nivel NPS</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nivel NPS</span>
               <select
                 value={filterNps}
                 onChange={(e) => setFilterNps(e.target.value as FiltroNps)}
-                className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todos los niveles</option>
                 <option value="promotores">Promotores (9–10)</option>
@@ -293,11 +293,11 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-full lg:w-48">
             <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Contenido</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Contenido</span>
               <select
                 value={filterEnfoque}
                 onChange={(e) => setFilterEnfoque(e.target.value as FiltroEnfoque)}
-                className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todas las encuestas</option>
                 <option value="faltante">Con producto faltante</option>
@@ -311,29 +311,29 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
         {/* Fila 2: Fechas + Limpiar + Exportar CSV */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+            <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>Rango de Fecha:</span>
             </span>
 
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                <span className="text-[10px] font-medium text-slate-400">Desde:</span>
+                <span className="text-xs font-medium text-slate-500">Desde:</span>
                 <input
                   type="date"
                   value={fechaDesde}
                   onChange={(e) => setFechaDesde(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                  className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
                 />
               </div>
 
               <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                <span className="text-[10px] font-medium text-slate-400">Hasta:</span>
+                <span className="text-xs font-medium text-slate-500">Hasta:</span>
                 <input
                   type="date"
                   value={fechaHasta}
                   onChange={(e) => setFechaHasta(e.target.value)}
-                  className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                  className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"
                 />
               </div>
             </div>
@@ -354,7 +354,7 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
             <button
               type="button"
               onClick={handleExportCSV}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-xs cursor-pointer"
+              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-sm font-bold rounded-xl flex items-center gap-2 transition shadow-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#f2e205]" />
               <span>Exportar Encuestas CSV ({filteredEncuestas.length})</span>
@@ -464,10 +464,10 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
                       </div>
 
                       <div>
-                        <span className="font-bold text-sm text-slate-900 block leading-tight">
+                        <span className="font-bold text-base text-slate-900 block leading-tight">
                           {origen ? origen.nombre : 'Encuesta Directa (/encuesta)'}
                         </span>
-                        <span className="text-[11px] text-slate-400 font-medium">
+                        <span className="text-xs text-slate-500 font-medium">
                           {new Date(e.createdAt).toLocaleString('es-CO', {
                             dateStyle: 'medium',
                             timeStyle: 'short',
@@ -487,11 +487,11 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
                   {/* Motivos seleccionados (incluyendo detalle exacto de "Otro") */}
                   {motivosNormalizados.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-slate-400 mr-1">Motivos:</span>
+                      <span className="text-xs font-bold text-slate-500 mr-1">Motivos:</span>
                       {motivosNormalizados.map((item, idx) => (
                         <span
                           key={`${item.categoria}_${idx}`}
-                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                          className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
                             item.categoria === 'Otro'
                               ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
                               : 'bg-slate-100 text-slate-700 border-slate-200'
@@ -506,9 +506,9 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
                   {/* Bloque de Producto Faltante + Sugerencia */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {e.faltoProducto ? (
-                      <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 flex items-start gap-2.5">
+                      <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 flex items-start gap-2.5">
                         <PackageX className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                        <div className="text-xs min-w-0">
+                        <div className="text-sm min-w-0">
                           <span className="font-extrabold text-amber-900 block">
                             Producto faltante reportado:
                           </span>
@@ -518,16 +518,16 @@ export function EncuestasBuzonTab({ encuestas, asesores }: EncuestasBuzonTabProp
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-emerald-50/50 border border-emerald-200/60 rounded-xl p-3 flex items-center gap-2 text-xs text-emerald-800 font-semibold">
+                      <div className="bg-emerald-50/50 border border-emerald-200/60 rounded-xl p-3.5 flex items-center gap-2 text-sm text-emerald-800 font-semibold">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>Encontró todos los productos que buscaba</span>
                       </div>
                     )}
 
                     {e.sugerencia && e.sugerencia.trim().length > 0 && (
-                      <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3 flex items-start gap-2.5">
+                      <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3.5 flex items-start gap-2.5">
                         <MessageSquarePlus className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
-                        <div className="text-xs min-w-0">
+                        <div className="text-sm min-w-0">
                           <span className="font-bold text-slate-600 block">Sugerencia:</span>
                           <p className="text-slate-800 leading-relaxed">
                             &ldquo;{e.sugerencia}&rdquo;

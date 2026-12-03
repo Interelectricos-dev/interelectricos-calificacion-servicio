@@ -204,10 +204,10 @@ export default function QrCenterPage() {
         {/* Cabecera y Botones de Acción */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 print:hidden">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               Centro de Fichas QR para Mostrador y Ventanilla
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Elige entre ficha completa en hoja Carta (9 × 11 cm) o pegatina térmica de solo QR para rollo de 62 mm.
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function QrCenterPage() {
               type="button"
               onClick={handleDownloadBatch}
               disabled={itemsToPrint.length === 0 || isExportingBatch}
-              className={`px-4 py-2.5 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${
+              className={`px-4 py-2.5 text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${
                 itemsToPrint.length === 0 || isExportingBatch
                   ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-slate-900 hover:bg-slate-800 active:scale-95 text-white'
@@ -245,7 +245,7 @@ export default function QrCenterPage() {
               type="button"
               onClick={handlePrint}
               disabled={itemsToPrint.length === 0}
-              className={`px-5 py-2.5 text-xs font-black rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${
+              className={`px-5 py-2.5 text-sm font-black rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${
                 itemsToPrint.length === 0
                   ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-[#f2e205] hover:bg-[#e5d604] active:scale-95 text-slate-950'
@@ -271,7 +271,7 @@ export default function QrCenterPage() {
           <button
             type="button"
             onClick={() => setExportFormat('card-9x11')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 transition cursor-pointer ${
               !isStickerMode
                 ? 'bg-slate-950 text-[#f2e205] shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -284,7 +284,7 @@ export default function QrCenterPage() {
           <button
             type="button"
             onClick={() => setExportFormat('sticker-62mm')}
-            className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 transition cursor-pointer ${
               isStickerMode
                 ? 'bg-slate-950 text-[#f2e205] shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -299,14 +299,14 @@ export default function QrCenterPage() {
         <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs mb-6 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between print:hidden">
           {/* Menú Desplegable Asesores, Ventanilla y Encuesta */}
           <div className="flex-1 flex flex-col relative" ref={dropdownRef}>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-slate-400" />
               <span>Códigos QR ({selectedIds.length} seleccionados)</span>
             </span>
             <button
               type="button"
               onClick={() => setIsDropdownOpen((prev) => !prev)}
-              className="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 flex items-center justify-between transition cursor-pointer text-left"
+              className="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 flex items-center justify-between transition cursor-pointer text-left"
             >
               <span className="truncate">
                 {selectedIds.length === 0
@@ -327,7 +327,7 @@ export default function QrCenterPage() {
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-100 flex items-center gap-2 transition cursor-pointer border-b border-slate-100"
+                  className="w-full px-3 py-2 rounded-xl text-sm font-bold text-slate-800 hover:bg-slate-100 flex items-center gap-2 transition cursor-pointer border-b border-slate-100"
                 >
                   {selectedIds.length === printableTargets.length ? (
                     <CheckSquare className="w-4 h-4 text-slate-900 fill-[#f2e205]" />
@@ -346,7 +346,7 @@ export default function QrCenterPage() {
                       key={item.id}
                       type="button"
                       onClick={() => handleToggleSelect(item.id)}
-                      className={`w-full px-3 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer ${
+                      className={`w-full px-3 py-2 rounded-xl text-sm flex items-center justify-between transition cursor-pointer ${
                         isEncuesta ? 'mt-1 pt-2 border-t border-slate-100' : ''
                       } ${
                         isSelected
@@ -398,8 +398,8 @@ export default function QrCenterPage() {
                 className="w-4 h-4 accent-slate-900 rounded cursor-pointer"
               />
               <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold text-slate-800">Borde punteado en PNG</span>
-                <span className="text-[10px] text-slate-400">Guía de corte para papel</span>
+                <span className="text-sm font-bold text-slate-800">Borde punteado en PNG</span>
+                <span className="text-xs text-slate-500">Guía de corte para papel</span>
               </div>
             </label>
           ) : (
@@ -411,8 +411,8 @@ export default function QrCenterPage() {
                 className="w-4 h-4 accent-slate-900 rounded cursor-pointer"
               />
               <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold text-slate-800">Incluir logo B/N y pregunta</span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-sm font-bold text-slate-800">Incluir logo B/N y pregunta</span>
+                <span className="text-xs text-slate-500">
                   {includeStickerHeader ? 'Alto 10 cm (recomendado)' : 'Solo QR + ID (alto 6.6 cm)'}
                 </span>
               </div>
@@ -423,14 +423,14 @@ export default function QrCenterPage() {
           <div className="flex items-center gap-2.5 bg-amber-50/60 border border-amber-200/70 rounded-xl px-3.5 py-2.5 shrink-0">
             <Ruler className="w-4 h-4 text-slate-700 shrink-0" />
             <div className="flex flex-col leading-tight">
-              <span className="text-xs font-black text-slate-900">
+              <span className="text-sm font-black text-slate-900">
                 {isStickerMode
                   ? includeStickerHeader
                     ? 'Rollo 62 mm · 6.2 × 10 cm'
                     : 'Rollo 62 mm · 6.2 × 6.6 cm'
                   : 'Estándar: 9 × 11 cm'}
               </span>
-              <span className="text-[10px] text-slate-600">
+              <span className="text-xs text-slate-600">
                 {isStickerMode
                   ? `QR 54 mm en negro puro · ${itemsToPrint.length} etiqueta${itemsToPrint.length !== 1 ? 's' : ''}`
                   : `Vertical · Máx. 4 por hoja (${printPages.length} ${printPages.length === 1 ? 'hoja' : 'hojas'})`}

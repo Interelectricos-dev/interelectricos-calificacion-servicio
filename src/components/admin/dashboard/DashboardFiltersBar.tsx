@@ -77,7 +77,7 @@ export function DashboardFiltersBar({
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Año</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Año</span>
               <select
                 value={filtros.year}
                 onChange={(e) =>
@@ -86,7 +86,7 @@ export function DashboardFiltersBar({
                     year: e.target.value === 'todos' ? 'todos' : parseInt(e.target.value, 10),
                   })
                 }
-                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todos los años</option>
                 {aniosDisponibles.map((y) => (
@@ -102,7 +102,7 @@ export function DashboardFiltersBar({
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Mes</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mes</span>
               <select
                 value={filtros.month}
                 onChange={(e) =>
@@ -111,7 +111,7 @@ export function DashboardFiltersBar({
                     month: e.target.value === 'todos' ? 'todos' : parseInt(e.target.value, 10),
                   })
                 }
-                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todos los meses</option>
                 {MESES.map((nombreMes, idx) => (
@@ -127,11 +127,11 @@ export function DashboardFiltersBar({
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Área</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Área</span>
               <select
                 value={filtros.tipo || 'todos'}
                 onChange={(e) => handleTipoChange(e.target.value as 'todos' | TipoAtencion)}
-                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todas las áreas</option>
                 <option value="asesor">Asesores (Mostrador)</option>
@@ -144,7 +144,7 @@ export function DashboardFiltersBar({
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {filtros.tipo === 'punto_atencion'
                   ? 'Punto'
                   : filtros.tipo === 'asesor'
@@ -159,7 +159,7 @@ export function DashboardFiltersBar({
                     asesorId: e.target.value,
                   })
                 }
-                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">
                   {filtros.tipo === 'punto_atencion'
@@ -210,7 +210,7 @@ export function DashboardFiltersBar({
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <div className="flex flex-col w-full min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rayos</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rayos</span>
               <select
                 value={filtros.estrellas}
                 onChange={(e) =>
@@ -219,7 +219,7 @@ export function DashboardFiltersBar({
                     estrellas: e.target.value === 'todos' ? 'todos' : parseInt(e.target.value, 10),
                   })
                 }
-                className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
+                className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer truncate"
               >
                 <option value="todos">Todas (1 a 5)</option>
                 <option value="5">⚡ 5 Rayos</option>
@@ -237,7 +237,7 @@ export function DashboardFiltersBar({
           <button
             type="button"
             onClick={handleReset}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5 text-amber-500" />
             <span>Restablecer Filtros</span>
