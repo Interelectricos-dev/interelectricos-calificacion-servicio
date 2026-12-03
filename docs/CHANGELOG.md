@@ -15,9 +15,14 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 ### Mejorado
 * **Tipografía Unificada (`Geist`) y Legibilidad del Panel Administrativo:**
   * Conexión de `--font-geist-sans` y `--font-geist-mono` en `globals.css` para garantizar una tipografía idéntica entre Windows, Android, Huawei e iOS.
-  * Ajuste tipográfico moderado (+1 a +2 px) en filtros, tablas, tarjetas, comentarios del Buzón, sugerencias y controles del panel administrativo, y simplificación del encabezado superior (`AdminHeader.tsx`) eliminando el subtítulo redundante.
+  * Ajuste tipográfico moderado (+1 a +2 px) en filtros, tablas, tarjetas, comentarios del Buzón, sugerencias y controles del panel administrativo, y simplificación del encabezado superior (`AdminHeader.tsx`) eliminando el subtítulo redundante y los contadores numéricos del menú.
+* **Pegatina Térmica 62 mm Ampliada y Contorno Exterior:**
+  * Ampliación del encabezado de la pregunta en 2 líneas y subtítulo a `62 × 100 mm` (`732 × 1181 px` a 300 DPI) y adición de delineado sutil exterior de 4 px al logotipo monocromático (`logo-interelectricos-bw.png`) para mayor definición sobre fondo blanco.
 * **Selección Limpia por Defecto en `/qr`:**
   * Todos los registros inician desmarcados para imprimir o descargar exclusivamente los códigos QR requeridos (manteniendo la opción de *Seleccionar Todos* en un clic).
+
+### Documentación
+* Actualización integral de `README.md`, `docs/MANUAL_DE_USUARIO.md`, `docs/MANUAL_TECNICO.md` y `docs/GUIA_DE_DESPLIEGUE.md` para alinearlos con todas las capacidades vigentes hasta la versión `2.6.0`.
 
 ---
 

@@ -75,5 +75,6 @@ Si utiliza la integración de Vercel Marketplace con Supabase, las variables de 
 1. Ingrese a la consola de administración del proyecto en [Supabase](https://supabase.com/).
 2. Diríjase a la sección **SQL Editor**.
 3. Pegue y ejecute el contenido completo del archivo [`supabase/schema.sql`](../supabase/schema.sql).
-4. Verifique en **Table Editor** que las tablas `asesores` y `calificaciones` hayan sido creadas con sus respectivas políticas RLS activas.
+4. Verifique en **Table Editor** que las tablas `asesores`, `calificaciones` y `encuestas_experiencia` hayan sido creadas con sus respectivas políticas RLS activas.
+5. Si ya contaba con una instalación previa en producción antes de las versiones `2.2.0` o `2.4.0`, ejecute en el **SQL Editor** las migraciones incrementales [`migration_puntos_atencion.sql`](../supabase/migration_puntos_atencion.sql) y [`migration_encuesta_experiencia.sql`](../supabase/migration_encuesta_experiencia.sql).
 

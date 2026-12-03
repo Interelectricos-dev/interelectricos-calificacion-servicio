@@ -1,14 +1,16 @@
-# Intereléctricos | Sistema de Calificación de Atención al Cliente
+# Intereléctricos | Sistema de Calificación de Servicio al Cliente
 
-Sistema web corporativo diseñado para la medición, recopilación y análisis de la satisfacción del cliente en puntos de atención presencial (mostradores) mediante códigos QR individuales por asesor.
+Sistema web corporativo diseñado para la medición, recopilación y análisis de la satisfacción del cliente en puntos de atención presencial (mostradores de asesores y ventanilla de entregas) mediante códigos QR individuales y encuestas de experiencia.
 
 ---
 
 ## 1. Resumen Ejecutivo
 
-El sistema permite a los clientes calificar de manera ágil el servicio recibido al finalizar su atención en mostrador. Cada asesor cuenta con un código QR único en su puesto de trabajo que redirige a un formulario móvil optimizado, permitiendo registrar una valoración cuantitativa de 1 a 5 niveles (Rayos de Energía) y comentarios cualitativos opcionales.
+El sistema permite a los clientes calificar de manera ágil el servicio recibido al finalizar su atención en mostrador o al retirar su pedido en ventanilla. Cada asesor y punto de atención cuenta con un código QR único que redirige a un formulario móvil optimizado, permitiendo registrar una valoración cuantitativa de 1 a 5 niveles (Rayos de Energía), etiquetas rápidas de 1 toque y comentarios cualitativos opcionales.
 
-La solución incluye un panel administrativo privado para la visualización de indicadores clave de rendimiento (KPIs), gestión de personal en mostrador y generación de material imprimible para puntos de venta.
+Adicionalmente, incorpora una encuesta ejecutiva opcional de divulgación progresiva (Paso 2 y enlace independiente `/encuesta`) para capturar motivos de elección, reporte de productos faltantes en inventario, recomendación NPS (1 a 10) y sugerencias de mejora.
+
+La solución incluye un panel administrativo multipágina protegido para la visualización de analítica ejecutiva, gestión de personal y puntos de atención, auditoría en buzón unificado y generación de material imprimible o descargable (PNG 300 DPI / ZIP).
 
 ---
 
@@ -21,43 +23,62 @@ El proyecto fue desarrollado bajo una arquitectura desacoplada por capas y orien
 ```
 src/
 ├── app/                              # Capa de Enrutamiento y Presentación (Next.js App Router)
-│   ├── admin/qr/                     # Centro de generación e impresión de fichas QR
-│   ├── calificar/                    # Formulario público móvil para clientes
-│   ├── layout.tsx                    # Layout raíz, tipografía y metadatos corporativos
-│   └── page.tsx                      # Dashboard administrativo protegido por autenticación
+│   ├── asesores/                     # Gestión de asesores de mostrador y puntos de atención
+│   ├── buzon/                        # Buzón unificado (pestañas de Calificaciones y Encuestas)
+│   ├── calificar/                    # Formulario público móvil para clientes (Paso 1 + Paso 2)
+│   ├── encuesta/                     # Encuesta de experiencia independiente (ruta directa)
+│   ├── qr/                           # Centro de impresión (Carta 9×11 cm / Rollo 62 mm) y exportación PNG/ZIP
+│   ├── globals.css                   # Variables de marca, tipografía Geist y reglas @media print
+│   ├── layout.tsx                    # Layout raíz, carga de fuentes Geist y metadatos corporativos
+│   └── page.tsx                      # Dashboard ejecutivo de calidad y analítica multidimensional
 │
 ├── config/                           # Configuración global
 │   └── env.ts                        # Validación y lectura centralizada de variables de entorno
 │
-├── lib/                              # Clientes e integraciones externas
-│   └── supabase/
-│       └── client.ts                 # Instanciación controlada del cliente Supabase
+├── hooks/                            # Hooks de estado de interfaz
+│   └── useRatingFlow.ts              # Orquestación del flujo móvil de calificación y cooldown
 │
-├── modules/                          # Capa de Dominio y Lógica de Negocio
-│   ├── asesores/                     # Gestión de personal de atención
-│   │   ├── domain/                   # Entidades e interfaces abstractas (IAsesorRepository)
+├── lib/                              # Clientes externos y utilidades cliente
+│   ├── supabase/
+│   │   └── client.ts                 # Instanciación controlada del cliente Supabase
+│   └── utils/
+│       ├── qr-export.ts              # Renderizador de fichas y pegatinas PNG a 300 DPI vía Canvas
+│       └── zip.ts                    # Empaquetador ZIP estándar sin dependencias externas
+│
+├── modules/                          # Capa de Dominio y Lógica de Negocio (SRP)
+│   ├── asesores/                     # Gestión de personal y puntos de atención (mostrador/ventanilla)
+│   │   ├── domain/                   # Entidades (TipoAtencion) e interfaces (IAsesorRepository)
 │   │   ├── infrastructure/           # Adaptador de persistencia PostgreSQL / Supabase
-│   │   └── services/                 # Casos de uso de asesores y reglas de negocio
+│   │   └── services/                 # Casos de uso, normalización de slugs y Soft Delete
 │   │
-│   ├── calificaciones/               # Gestión de valoraciones y control de fraude
-│   │   ├── domain/                   # Entidades, DTOs y reglas de validación de valoraciones
+│   ├── calificaciones/               # Gestión de valoraciones y control de frecuencia
+│   │   ├── domain/                   # Entidades, etiquetas rápidas y reglas de validación
 │   │   ├── infrastructure/           # Adaptador de persistencia de calificaciones
 │   │   └── services/
 │   │       ├── calificacion.service.ts # Orquestación del registro de calificaciones
-│   │       └── rate-limiter.service.ts # Control de ventana de tiempo y prevención de duplicados
+│   │       └── rate-limiter.service.ts # Control de cooldown (3 h) y fingerprint anónimo
+│   │
+│   ├── encuestas/                    # Encuesta de experiencia de Gerencia (Paso 2 y /encuesta)
+│   │   ├── domain/                   # Entidades, motivos oficiales y reglas de validación NPS
+│   │   ├── infrastructure/           # Adaptador de persistencia de encuestas_experiencia
+│   │   └── services/                 # Cálculo de NPS, motivos, faltantes y cooldown de 15 días
 │   │
 │   ├── auth/                         # Seguridad y control de acceso
 │   │   └── auth.service.ts           # Autenticación y gestión de sesiones administrativas
 │   │
-│   └── metricas/                     # Análisis cuantitativo
-│       └── metricas.service.ts       # Cálculo de CSAT, promedios y distribución estadística
+│   └── metricas/                     # Análisis cuantitativo y tendencias
+│       ├── metricas.service.ts       # Cálculo de CSAT, promedios y agrupación por asesor
+│       └── services/
+│           └── analitica.service.ts  # Motor analítico multidimensional, ranking y tendencias
 │
 ├── components/                       # Componentes reutilizables de interfaz de usuario
-│   ├── admin/                        # Formularios y modales de gestión administrativa
-│   └── rating/                       # Componentes táctiles interactivos del formulario
+│   ├── admin/                        # Encabezado, login, modales, dashboard/ y buzon/
+│   └── rating/                       # Formulario móvil (RatingForm, RatingStars, PostRatingSurveyCard)
 │
 └── supabase/
-    └── schema.sql                    # Definición DDL de base de datos y políticas RLS
+    ├── schema.sql                    # Definición DDL completa de tablas, índices y políticas RLS
+    ├── migration_puntos_atencion.sql # Migración retrocompatible para Ventanilla / Puntos
+    └── migration_encuesta_experiencia.sql # Migración para etiquetas y encuestas_experiencia
 ```
 
 ---
@@ -94,8 +115,9 @@ La generación de códigos QR se realiza localmente en el navegador mediante ren
 | :--- | :--- | :--- | :--- |
 | `id` | UUID | PRIMARY KEY, DEFAULT gen_random_uuid() | Identificador único del registro |
 | `codigo_slug` | VARCHAR(50) | UNIQUE, NOT NULL | Identificador textual inmutable para la URL del QR |
-| `nombre` | VARCHAR(120) | NOT NULL | Nombre completo del asesor |
-| `cargo` | VARCHAR(100) | DEFAULT 'Asesor Comercial' | Cargo o especialidad |
+| `nombre` | VARCHAR(120) | NOT NULL | Nombre completo del asesor o punto de atención |
+| `cargo` | VARCHAR(100) | DEFAULT 'Asesor Comercial' | Cargo o área operativa |
+| `tipo` | VARCHAR(30) | NOT NULL, DEFAULT 'asesor', CHECK (tipo IN ('asesor', 'punto_atencion')) | Diferencia asesores de puntos como Ventanilla |
 | `activo` | BOOLEAN | DEFAULT TRUE | Estado operativo (Soft Delete) |
 | `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Fecha y hora de creación |
 
@@ -104,15 +126,31 @@ La generación de códigos QR se realiza localmente en el navegador mediante ren
 | Columna | Tipo | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | UUID | PRIMARY KEY, DEFAULT gen_random_uuid() | Identificador único de la calificación |
-| `asesor_id` | UUID | REFERENCES asesores(id) ON DELETE CASCADE | Relación con el asesor evaluado |
-| `estrellas` | INT | CHECK (estrellas BETWEEN 1 AND 5) | Valoración asignada (1 a 5) |
+| `asesor_id` | UUID | REFERENCES asesores(id) ON DELETE CASCADE | Relación con el asesor o punto evaluado |
+| `estrellas` | INT | CHECK (estrellas BETWEEN 1 AND 5) | Valoración asignada (1 a 5 rayos) |
+| `etiquetas` | TEXT[] | NOT NULL, DEFAULT '{}' | Etiquetas rápidas de 1 toque seleccionadas |
 | `comentario` | TEXT | NULLABLE | Observaciones cualitativas opcionales |
 | `device_id` | VARCHAR(100) | NULLABLE | Hash anónimo para control de concurrencia |
 | `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca de tiempo del registro |
 
-### 4.3. Seguridad a Nivel de Fila (Row Level Security - RLS)
+### 4.3. Tabla `encuestas_experiencia`
+
+| Columna | Tipo | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id` | UUID | PRIMARY KEY, DEFAULT gen_random_uuid() | Identificador único de la encuesta |
+| `calificacion_id` | UUID | REFERENCES calificaciones(id) ON DELETE SET NULL | Vínculo opcional con el Paso 1 |
+| `asesor_id` | UUID | REFERENCES asesores(id) ON DELETE SET NULL | Contexto del QR que originó la encuesta |
+| `motivos_compra` | TEXT[] | NOT NULL, DEFAULT '{}' | Motivos de elección seleccionados |
+| `falto_producto` | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica si faltó algún producto en inventario |
+| `producto_faltante` | TEXT | NULLABLE | Producto reportado como faltante |
+| `nps` | SMALLINT | CHECK (nps BETWEEN 1 AND 10) | Probabilidad de recomendación (NPS) |
+| `sugerencia` | TEXT | NULLABLE | Sugerencia opcional de mejora para la empresa |
+| `device_id` | VARCHAR(100) | NULLABLE | Hash anónimo del dispositivo |
+| `created_at` | TIMESTAMPTZ | DEFAULT NOW() | Marca de tiempo del registro |
+
+### 4.4. Seguridad a Nivel de Fila (Row Level Security - RLS)
 * **Lectura de Asesores:** Pública para permitir el despliegue del nombre y cargo en el formulario del cliente.
-* **Inserción de Calificaciones:** Pública para permitir envíos sin fricción por parte de clientes.
+* **Inserción de Calificaciones y Encuestas:** Pública para permitir envíos sin fricción por parte de clientes.
 * **Gestión Administrativa:** Restringida a operaciones autorizadas del panel.
 
 ---
@@ -186,9 +224,12 @@ NEXT_PUBLIC_ADMIN_PIN=<clave_o_pin_de_acceso>
 
 ## 8. Rutas de la Aplicación
 
-* `/` — Panel de Control Administrativo (requiere autenticación por PIN/contraseña).
-* `/calificar?asesor=<slug>` — Interfaz móvil pública de calificación para clientes.
-* `/admin/qr` — Centro de selección e impresión de material físico para mostradores.
+* `/` — Dashboard Ejecutivo de Calidad y Analítica (requiere autenticación).
+* `/asesores` — Gestión de asesores comerciales y puntos de atención (requiere autenticación).
+* `/buzon` — Buzón unificado de Calificaciones y Encuestas de Experiencia (requiere autenticación).
+* `/qr` — Centro de impresión (Carta 9×11 cm / Rollo 62 mm) y exportación PNG/ZIP (requiere autenticación).
+* `/calificar?asesor=<slug>` — Interfaz móvil pública de calificación para clientes (Paso 1 + Paso 2 opcional).
+* `/encuesta` — Encuesta pública independiente de experiencia y satisfacción.
 
 ---
 

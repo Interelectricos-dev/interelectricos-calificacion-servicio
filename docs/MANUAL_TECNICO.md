@@ -20,6 +20,8 @@ El sistema ha sido construido bajo una arquitectura modular por capas desacoplad
                     │  (Servicios de Negocio) │
                     │ - AsesorService         │
                     │ - CalificacionService   │
+                    │ - EncuestaService       │
+                    │ - AnaliticaService      │
                     │ - MetricasService       │
                     │ - RateLimiterService    │
                     └────────────┬────────────┘
@@ -115,14 +117,21 @@ Almacena las respuestas opcionales de la encuesta ejecutiva de Gerencia (Paso 2 
 * **`services/calificacion.service.ts`:** Orquesta la inserción y delega la verificación al limitador de frecuencia.
 * **`services/rate-limiter.service.ts`:** Controla la ventana de enfriamiento (*cooldown*) de 3 horas por asesor mediante almacenamiento local en dispositivo (`localStorage`) y asignación de identificador anónimo persistente.
 
-### 4.3. Módulo `metricas` (`src/modules/metricas/`)
-* **`services/metricas.service.ts`:** Cálculos de:
-  * CSAT: $\frac{\text{Calificaciones de 4 y 5 rayos}}{\text{Total de calificaciones}} \times 100$
-  * Promedio de atención por asesor y consolidado general.
-  * Agrupaciones estadísticas con soporte de estado cero (cuando no existen registros).
+### 4.3. Módulo `encuestas` (`src/modules/encuestas/`)
+* **`domain/encuesta.entity.ts`:** Entidad `EncuestaExperiencia`, catálogo de motivos oficiales (`MOTIVOS_COMPRA_OPCIONES`) y reglas de sanitización y validación NPS (1 a 10).
+* **`domain/encuesta.repository.ts` y `infrastructure/supabase-encuesta.repository.ts`:** Contrato abstracto y persistencia sobre `encuestas_experiencia`.
+* **`services/encuesta.service.ts`:** Control de frecuencia de 15 días (`ie_gerencia_survey_cd`), normalización de motivos antiguos/agrupación de `"Otro"`, cálculo de NPS oficial, extracción de palabras clave de faltantes y consolidación de sugerencias.
 
-### 4.4. Módulo `auth` (`src/modules/auth/`)
-* **`services/auth.service.ts`:** Validación y gestión de la sesión administrativa contra la variable de entorno protegida `NEXT_PUBLIC_ADMIN_PIN`, soportando tanto claves numéricas como contraseñas alfanuméricas.
+### 4.4. Módulo `metricas` (`src/modules/metricas/`)
+* **`metricas.service.ts`:** Cálculos base de CSAT, promedios y agrupación por asesor.
+* **`services/analitica.service.ts`:** Motor multidimensional en memoria con filtros por año, mes, área (`asesor` vs `punto_atencion`), asesor y calificación; ranking humano separado de Ventanilla, distribución porcentual y tendencias horarias/diarias.
+
+### 4.5. Módulo `auth` (`src/modules/auth/`)
+* **`auth.service.ts`:** Validación y gestión de la sesión administrativa contra la variable de entorno protegida `NEXT_PUBLIC_ADMIN_PIN`, soportando tanto claves numéricas como contraseñas alfanuméricas.
+
+### 4.6. Utilidades Cliente de Exportación (`src/lib/utils/`)
+* **`qr-export.ts`:** Renderizado HTML5 Canvas a 300 DPI para fichas Carta (`1063 × 1300 px`) y pegatinas térmicas de 62 mm (`732 × 1181 px` con logo monocromático o `732 × 780 px` solo QR).
+* **`zip.ts`:** Empaquetador `.zip` estándar (PKZIP STORE con CRC-32) ejecutado íntegramente en el navegador sin dependencias externas.
 
 ---
 
@@ -172,7 +181,8 @@ Para garantizar la integridad y coherencia funcional, el sistema implementa expl
 
 ### RN-11: Divulgación Progresiva y Control de Frecuencia de Encuesta de Gerencia
 * La calificación del servicio se registra de forma inmediata en el Paso 1 (1 a 5 rayos, etiquetas rápidas opcionales y comentario), sin exigir respuestas adicionales para guardar el voto.
-* El Paso 2 (Encuesta de Experiencia: motivos de elección, reporte de producto faltante y escala NPS 1 a 10) es estrictamente opcional y cuenta con un control de frecuencia de **15 días por dispositivo** (`ie_gerencia_survey_cd`) para evitar fatiga cuando el cliente escanea tanto el QR del asesor como el de ventanilla en la misma visita o realiza compras frecuentes.
+* El acceso al Paso 2 (Encuesta de Experiencia) es estrictamente opcional para el cliente; sin embargo, una vez el cliente decide responderla (ya sea desde el Paso 2 o desde `/encuesta`), los 3 bloques estructurados (motivo de elección, reporte de producto faltante y escala NPS 1 a 10) son obligatorios para garantizar datos completos, mientras que el campo de `sugerencia` permanece opcional.
+* Cuenta con un control de frecuencia bidireccional de **15 días por dispositivo** (`ie_gerencia_survey_cd`) para evitar fatiga y duplicados cuando el cliente escanea el QR del asesor, el de ventanilla o el QR independiente `/encuesta`.
 * La fórmula oficial de NPS aplicada en el tablero ejecutivo es: $\text{NPS} = \%\text{Promotores (9-10)} - \%\text{Detractores (1-6)}$.
 
 ---
