@@ -263,11 +263,11 @@ export function PostRatingSurveyCard({
     >
       {standalone && (
         <div className="text-center pb-4 border-b border-slate-100">
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
-            Encuesta de Experiencia y Satisfacción
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            ¡Tu opinión nos importa!
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Solo toma 15 segundos y nos ayuda a mejorar productos y servicio.
+          <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Cuéntanos cómo fue tu experiencia en {ENV.companyName}. Solo te tomará unos segundos y nos ayuda a atenderte cada vez mejor.
           </p>
         </div>
       )}
