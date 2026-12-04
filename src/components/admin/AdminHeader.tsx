@@ -63,9 +63,9 @@ export function AdminHeader({
             <Link href="/" className="flex items-center transition hover:opacity-90">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-interelectricos.png"
+                src="/images/logo-interelectricos-menu.png"
                 alt={ENV.companyName}
-                className="h-8 sm:h-9 w-auto max-w-[210px] sm:max-w-[240px] object-contain"
+                className="h-10 sm:h-11 w-auto max-w-[210px] sm:max-w-[240px] object-contain"
               />
             </Link>
           </div>
