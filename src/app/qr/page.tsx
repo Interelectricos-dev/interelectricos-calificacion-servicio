@@ -183,17 +183,17 @@ export default function QrCenterPage() {
 
   return (
     <div className="min-h-screen bg-slate-100/70 print:bg-white text-slate-900 flex flex-col font-sans">
-      {/* Regla dinámica de página para rollo térmico continuo de 62mm (ref. 205 / DK-2205) */}
+      {/* Regla dinámica de página para rollo térmico continuo de 62mm (sin márgenes extra) */}
       {isStickerMode && (
         <style>{`
           @media print {
             @page {
-              size: 62mm ${
+              size: 58mm ${
                 stickerStyle === 'full-logo'
-                  ? '100mm'
+                  ? '88mm'
                   : stickerStyle === 'question-qr'
-                  ? '76mm'
-                  : '66mm'
+                  ? '66mm'
+                  : '62mm'
               };
               margin: 0mm;
             }
@@ -420,9 +420,9 @@ export default function QrCenterPage() {
                   onChange={(e) => setStickerStyle(e.target.value as StickerStyle)}
                   className="bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
                 >
-                  <option value="question-qr">Solo Pregunta + QR (6.2 × 7.6 cm)</option>
-                  <option value="full-logo">Completa con Logo B/N (6.2 × 10 cm)</option>
-                  <option value="qr-only">Solo QR + ID (6.2 × 6.6 cm)</option>
+                  <option value="question-qr">Solo Pregunta + QR (5.8 × 6.6 cm)</option>
+                  <option value="full-logo">Completa con Logo B/N (5.8 × 8.8 cm)</option>
+                  <option value="qr-only">Solo QR + ID (5.8 × 6.2 cm)</option>
                 </select>
               </div>
             </div>
@@ -435,15 +435,15 @@ export default function QrCenterPage() {
               <span className="text-sm font-black text-slate-900">
                 {isStickerMode
                   ? stickerStyle === 'full-logo'
-                    ? 'Rollo 62 mm · 6.2 × 10 cm'
+                    ? 'Rollo 62 mm · 5.8 × 8.8 cm (sin margen)'
                     : stickerStyle === 'question-qr'
-                    ? 'Rollo 62 mm · 6.2 × 7.6 cm'
-                    : 'Rollo 62 mm · 6.2 × 6.6 cm'
+                    ? 'Rollo 62 mm · 5.8 × 6.6 cm (sin margen)'
+                    : 'Rollo 62 mm · 5.8 × 6.2 cm (sin margen)'
                   : 'Estándar: 9 × 11 cm'}
               </span>
               <span className="text-xs text-slate-600">
                 {isStickerMode
-                  ? `${stickerStyle === 'question-qr' ? 'QR 55 mm' : 'QR 54 mm'} en negro puro · ${itemsToPrint.length} etiqueta${itemsToPrint.length !== 1 ? 's' : ''}`
+                  ? `QR 58 mm de borde a borde · ${itemsToPrint.length} etiqueta${itemsToPrint.length !== 1 ? 's' : ''}`
                   : `Vertical · Máx. 4 por hoja (${printPages.length} ${printPages.length === 1 ? 'hoja' : 'hojas'})`}
               </span>
             </div>
@@ -470,24 +470,24 @@ export default function QrCenterPage() {
 
               const stickerHeightClass =
                 stickerStyle === 'full-logo'
-                  ? 'print:h-[100mm]'
+                  ? 'print:h-[88mm]'
                   : stickerStyle === 'question-qr'
-                  ? 'print:h-[76mm]'
-                  : 'print:h-[66mm]';
+                  ? 'print:h-[66mm]'
+                  : 'print:h-[62mm]';
 
               return (
                 <div
                   key={item.id}
-                  className={`w-full flex flex-col items-center gap-2 print:w-[62mm] print:gap-0 print:break-after-page last:print:break-after-auto print:break-inside-avoid ${stickerHeightClass}`}
+                  className={`w-full flex flex-col items-center gap-2 print:w-[58mm] print:gap-0 print:break-after-page last:print:break-after-auto print:break-inside-avoid ${stickerHeightClass}`}
                 >
-                  {/* Etiqueta 62mm: 76mm (Pregunta+QR), 100mm (Logo+Pregunta+QR+ID) o 66mm (Solo QR+ID) */}
+                  {/* Etiqueta 58mm sin márgenes internos (0mm): 66mm, 88mm o 62mm */}
                   <div
-                    className={`w-full max-w-[234px] print:max-w-none print:w-[62mm] bg-white rounded-2xl print:rounded-none border border-slate-300 print:border-0 flex flex-col items-center justify-center text-center shadow-xs print:shadow-none box-border ${stickerHeightClass} ${
+                    className={`w-full max-w-[228px] print:max-w-none print:w-[58mm] bg-white rounded-xl print:rounded-none border border-slate-300 print:border-0 p-1 print:p-0 flex flex-col items-center justify-between text-center shadow-xs print:shadow-none box-border ${stickerHeightClass} ${
                       stickerStyle === 'question-qr'
-                        ? 'p-2.5 print:px-[3.5mm] print:py-[2mm] gap-2 print:gap-[2.5mm]'
+                        ? 'gap-1.5 print:gap-[2mm]'
                         : stickerStyle === 'full-logo'
-                        ? 'p-3 print:px-[4mm] print:py-[3mm] gap-2 print:gap-[2mm]'
-                        : 'p-3 print:px-[4mm] print:py-[3mm] gap-2 print:gap-[1.5mm]'
+                        ? 'gap-1.5 print:gap-[1.5mm]'
+                        : 'gap-1 print:gap-[1mm]'
                     }`}
                   >
                     {stickerStyle !== 'qr-only' && (
@@ -498,27 +498,19 @@ export default function QrCenterPage() {
                             <img
                               src="/images/logo-interelectricos-bw.png"
                               alt={ENV.companyName}
-                              className="w-[204px] print:w-[54mm] h-auto object-contain mb-2 print:mb-[2mm]"
+                              className="w-full h-auto object-contain mb-1.5 print:mb-[2mm]"
                             />
                           </>
                         )}
-                        <h3 className="font-black text-black tracking-tight leading-[1.08] text-[19px] print:text-[15.5pt]">
-                          {isEncuesta ? (
-                            <>
-                              ¡Tu opinión
-                              <br />
-                              nos importa!
-                            </>
-                          ) : (
-                            <>
-                              ¿Cómo fue tu
-                              <br />
-                              {isPunto ? 'entrega hoy?' : 'atención hoy?'}
-                            </>
-                          )}
+                        <h3 className="w-full font-black text-black tracking-tight leading-none whitespace-nowrap text-[15px] print:text-[12pt]">
+                          {isEncuesta
+                            ? '¡Tu opinión nos importa!'
+                            : isPunto
+                            ? '¿Cómo fue tu entrega hoy?'
+                            : '¿Cómo fue tu atención hoy?'}
                         </h3>
                         {stickerStyle === 'full-logo' && (
-                          <p className="text-black font-bold leading-tight text-[12px] mt-1 print:text-[9.2pt] print:mt-[1mm]">
+                          <p className="w-full text-black font-bold leading-none whitespace-nowrap text-[11px] mt-1 print:text-[9pt] print:mt-[1.5mm]">
                             {isEncuesta
                               ? 'Escanea y ayúdanos a mejorar'
                               : 'Escanea con tu celular y califica'}
@@ -532,19 +524,15 @@ export default function QrCenterPage() {
                         svgRefs.current[item.id] = el;
                       }}
                       value={qrUrl}
-                      size={208}
+                      size={220}
                       level="M"
                       fgColor="#000000"
                       bgColor="#FFFFFF"
                       includeMargin={false}
-                      className={
-                        stickerStyle === 'question-qr'
-                          ? 'w-[208px] h-[208px] print:w-[55mm] print:h-[55mm]'
-                          : 'w-[204px] h-[204px] print:w-[54mm] print:h-[54mm]'
-                      }
+                      className="w-full h-auto aspect-square print:w-[58mm] print:h-[58mm]"
                     />
                     {stickerStyle !== 'question-qr' && (
-                      <span className="text-black font-mono font-extrabold text-[11px] print:text-[8.5pt] leading-none tracking-tight max-w-full truncate">
+                      <span className="w-full text-black font-mono font-extrabold text-[11px] print:text-[8.5pt] leading-none tracking-tight truncate">
                         ID: {item.codigoSlug}
                       </span>
                     )}

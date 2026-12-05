@@ -60,12 +60,12 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         <style>{`
           @media print {
             @page {
-              size: 62mm ${
+              size: 58mm ${
                 stickerStyle === 'full-logo'
-                  ? '100mm'
+                  ? '88mm'
                   : stickerStyle === 'question-qr'
-                  ? '76mm'
-                  : '66mm'
+                  ? '66mm'
+                  : '62mm'
               };
               margin: 0mm;
             }
@@ -73,16 +73,16 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
         `}</style>
       )}
 
-      {/* Tarjeta / Ficha Física (90x110mm en Carta o 62x76mm / 62x100mm / 62x66mm en Rollo Térmico) */}
+      {/* Tarjeta / Ficha Física (90x110mm en Carta o 58mm sin márgenes en Rollo Térmico) */}
       <div
         className={`w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center justify-center gap-3 text-center box-border print:shadow-none print:max-w-none print:mx-auto print:my-0 ${
           isStickerMode
-            ? `print:border-0 print:rounded-none print:w-[62mm] ${
+            ? `print:border-0 print:rounded-none print:w-[58mm] print:p-0 print:justify-between ${
                 stickerStyle === 'question-qr'
-                  ? 'print:h-[76mm] print:px-[3.5mm] print:py-[2mm] print:gap-[2.5mm]'
+                  ? 'print:h-[66mm] print:gap-[2mm]'
                   : stickerStyle === 'full-logo'
-                  ? 'print:h-[100mm] print:px-[4mm] print:py-[3mm] print:gap-[2mm]'
-                  : 'print:h-[66mm] print:px-[4mm] print:py-[3mm] print:gap-[1.5mm]'
+                  ? 'print:h-[88mm] print:gap-[1.5mm]'
+                  : 'print:h-[62mm] print:gap-[1mm]'
               }`
             : 'print:border-2 print:border-dashed print:border-slate-500 print:rounded-2xl print:w-[90mm] print:h-[110mm] print:p-[3.5mm] print:gap-[2.5mm]'
         }`}
@@ -135,9 +135,9 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
             onChange={(e) => setStickerStyle(e.target.value as StickerStyle)}
             className="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 focus:outline-none cursor-pointer print:hidden"
           >
-            <option value="question-qr">Solo Pregunta + QR (6.2 × 7.6 cm)</option>
-            <option value="full-logo">Completa con Logo B/N (6.2 × 10 cm)</option>
-            <option value="qr-only">Solo QR + ID (6.2 × 6.6 cm)</option>
+            <option value="question-qr">Solo Pregunta + QR (5.8 × 6.6 cm)</option>
+            <option value="full-logo">Completa con Logo B/N (5.8 × 8.8 cm)</option>
+            <option value="qr-only">Solo QR + ID (5.8 × 6.2 cm)</option>
           </select>
         )}
 
@@ -155,37 +155,33 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
                 alt={ENV.companyName}
                 className={
                   isStickerMode
-                    ? 'w-[200px] print:w-[54mm] h-auto object-contain mb-1.5 print:mb-[2mm]'
+                    ? 'w-[220px] print:w-full h-auto object-contain mb-1.5 print:mb-[2mm]'
                     : 'h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm]'
                 }
               />
             </>
           )}
-          <div className={isStickerMode ? 'block' : 'hidden print:block'}>
+          <div className={isStickerMode ? 'block w-full' : 'hidden print:block'}>
             <h3
               className={`font-black tracking-tight ${
                 isStickerMode
-                  ? 'text-black leading-[1.08] text-[19px] print:text-[15.5pt]'
+                  ? 'text-black leading-none whitespace-nowrap text-[15px] print:text-[12pt]'
                   : 'text-slate-900 leading-tight text-[12.5pt]'
               }`}
             >
-              {isStickerMode ? (
-                <>
-                  ¿Cómo fue tu
-                  <br />
-                  {isPuntoAtencion ? 'entrega hoy?' : 'atención hoy?'}
-                </>
-              ) : isPuntoAtencion ? (
-                '¿Cómo fue la entrega de tu pedido?'
-              ) : (
-                '¿Cómo fue tu atención hoy?'
-              )}
+              {isStickerMode
+                ? isPuntoAtencion
+                  ? '¿Cómo fue tu entrega hoy?'
+                  : '¿Cómo fue tu atención hoy?'
+                : isPuntoAtencion
+                ? '¿Cómo fue la entrega de tu pedido?'
+                : '¿Cómo fue tu atención hoy?'}
             </h3>
             {(!isStickerMode || stickerStyle === 'full-logo') && (
               <p
-                className={`leading-tight mt-1 print:mt-[1mm] ${
+                className={`leading-none mt-1 print:mt-[1.5mm] ${
                   isStickerMode
-                    ? 'text-black font-bold text-[12px] print:text-[9.2pt]'
+                    ? 'text-black font-bold whitespace-nowrap text-[11px] print:text-[9pt]'
                     : 'text-slate-600 font-semibold text-[9pt]'
                 }`}
               >
@@ -197,33 +193,31 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
           </div>
         </div>
 
-        {/* Contenedor QR (66mm en Ficha Carta, 55mm en Pregunta+QR o 54mm en las demás pegatinas) */}
+        {/* Contenedor QR (66mm en Ficha Carta o 58mm borde a borde en Pegatina 62mm) */}
         <div
           className={`bg-white flex flex-col items-center ${
             isStickerMode
-              ? 'p-2 rounded-xl border border-slate-200 print:p-0 print:border-0 print:rounded-none'
+              ? 'w-[220px] print:w-full p-0 rounded-none border-0'
               : 'p-2 print:p-[2.5mm] rounded-xl border border-slate-200 shadow-2xs print:shadow-none print:border-slate-200'
           }`}
         >
           <QRCodeSVG
             ref={svgRef}
             value={url}
-            size={208}
+            size={220}
             level={isStickerMode ? 'M' : 'H'}
             fgColor="#000000"
             bgColor="#FFFFFF"
             includeMargin={false}
             className={
               isStickerMode
-                ? stickerStyle === 'question-qr'
-                  ? 'w-[208px] h-[208px] print:w-[55mm] print:h-[55mm]'
-                  : 'w-[196px] h-[196px] print:w-[54mm] print:h-[54mm]'
+                ? 'w-full h-auto aspect-square print:w-[58mm] print:h-[58mm]'
                 : 'w-[196px] h-[196px] print:w-[66mm] print:h-[66mm]'
             }
           />
           {(!isStickerMode || stickerStyle !== 'question-qr') && (
             <span
-              className={`font-mono leading-none mt-1.5 print:mt-[1.5mm] ${
+              className={`font-mono leading-none mt-1.5 print:mt-[1mm] ${
                 isStickerMode
                   ? 'text-[11px] print:text-[8.5pt] text-black font-extrabold'
                   : 'text-[10px] print:text-[7.5pt] text-slate-600 font-semibold'
