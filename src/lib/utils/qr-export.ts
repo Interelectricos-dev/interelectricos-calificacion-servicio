@@ -18,16 +18,18 @@ const CARD_WIDTH = 1063;          // 9.0 cm @ 300 DPI
 const CARD_HEIGHT = 1300;         // 11.0 cm @ 300 DPI
 const STICKER_WIDTH = 732;        // 6.2 cm (62 mm) @ 300 DPI
 const STICKER_HEIGHT_COMPACT = 780;  // 6.6 cm (66 mm) @ 300 DPI (solo QR + ID)
+const STICKER_HEIGHT_Q_ONLY = 898;   // 7.6 cm (76 mm) @ 300 DPI (Pregunta grande + QR, sin logo/subtítulo/ID)
 const STICKER_HEIGHT_FULL = 1181;    // 10.0 cm (100 mm) @ 300 DPI (Logo B/N + Pregunta grande + QR + ID)
 
 export type QrExportFormat = 'card-9x11' | 'sticker-62mm';
+export type StickerStyle = 'question-qr' | 'full-logo' | 'qr-only';
 
 export interface RenderQrCardOptions {
   asesor: QrPrintableTarget;
   svgElement: SVGSVGElement;
   format?: QrExportFormat;
   includeDashedBorder?: boolean;
-  includeStickerHeader?: boolean;
+  stickerStyle?: StickerStyle;
   logoSrc?: string;
 }
 
@@ -83,9 +85,15 @@ async function svgElementToImage(svgElement: SVGSVGElement, targetSize: number):
 export async function renderQrStickerToPngBlob({
   asesor,
   svgElement,
-  includeStickerHeader = true,
-}: Pick<RenderQrCardOptions, 'asesor' | 'svgElement' | 'includeStickerHeader'>): Promise<Blob> {
-  const height = includeStickerHeader ? STICKER_HEIGHT_FULL : STICKER_HEIGHT_COMPACT;
+  stickerStyle = 'question-qr',
+}: Pick<RenderQrCardOptions, 'asesor' | 'svgElement' | 'stickerStyle'>): Promise<Blob> {
+  const height =
+    stickerStyle === 'full-logo'
+      ? STICKER_HEIGHT_FULL
+      : stickerStyle === 'question-qr'
+      ? STICKER_HEIGHT_Q_ONLY
+      : STICKER_HEIGHT_COMPACT;
+
   const canvas = document.createElement('canvas');
   canvas.width = STICKER_WIDTH;
   canvas.height = height;
@@ -99,66 +107,79 @@ export async function renderQrStickerToPngBlob({
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, STICKER_WIDTH, height);
 
-  const qrSize = 638; // 54 mm @ 300 DPI
-  const qrX = Math.round((STICKER_WIDTH - qrSize) / 2); // ~47 px (~4 mm margen por lado)
-  let qrY = 34;
+  const isPunto = asesor.tipo === 'punto_atencion';
+  const isEncuesta = asesor.tipo === 'encuesta';
+  const line1 = isEncuesta ? '¡Tu opinión' : '¿Cómo fue tu';
+  const line2 = isEncuesta
+    ? 'nos importa!'
+    : isPunto
+    ? 'entrega hoy?'
+    : 'atención hoy?';
 
-  if (includeStickerHeader) {
-    // 1. Logo monocromático (blanco y negro puro, sin amarillo) a todo el ancho seguro (54mm)
-    try {
-      const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
-      const maxLogoW = 638;
-      const maxLogoH = 122;
-      const ratio = Math.min(maxLogoW / bwLogo.naturalWidth, maxLogoH / bwLogo.naturalHeight);
-      const drawW = bwLogo.naturalWidth * ratio;
-      const drawH = bwLogo.naturalHeight * ratio;
-      const drawX = (STICKER_WIDTH - drawW) / 2;
-      ctx.drawImage(bwLogo, drawX, 34, drawW, drawH);
-    } catch {
-      ctx.fillStyle = '#000000';
-      ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 110);
-    }
-
-    const isPunto = asesor.tipo === 'punto_atencion';
-    const isEncuesta = asesor.tipo === 'encuesta';
-    const line1 = isEncuesta ? '¡Tu opinión' : '¿Cómo fue tu';
-    const line2 = isEncuesta
-      ? 'nos importa!'
-      : isPunto
-      ? 'entrega hoy?'
-      : 'atención hoy?';
-    const subtitleText = isEncuesta
-      ? 'Escanea y ayúdanos a mejorar'
-      : 'Escanea con tu celular y califica';
-
-    // 2. Pregunta principal grande en 2 líneas y subtítulo en negro puro (#000000)
+  if (stickerStyle === 'question-qr') {
+    // Estilo minimalista: Pregunta grande en 2 líneas + QR de máximo ancho (650px ≈ 55mm), sin logo, subtítulo ni ID
     ctx.textAlign = 'center';
     ctx.fillStyle = '#000000';
-    ctx.font = '900 64px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillText(line1, STICKER_WIDTH / 2, 234);
-    ctx.fillText(line2, STICKER_WIDTH / 2, 302);
+    ctx.font = '900 66px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(line1, STICKER_WIDTH / 2, 92);
+    ctx.fillText(line2, STICKER_WIDTH / 2, 162);
 
-    ctx.font = '700 37px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.fillText(subtitleText, STICKER_WIDTH / 2, 360);
+    const qrSize = 650; // ~55 mm de ancho útil dentro del rollo de 62 mm
+    const qrX = Math.round((STICKER_WIDTH - qrSize) / 2);
+    const qrImg = await svgElementToImage(svgElement, qrSize);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrImg, qrX, 204, qrSize, qrSize);
+    ctx.imageSmoothingEnabled = true;
+  } else {
+    const qrSize = 638; // 54 mm @ 300 DPI
+    const qrX = Math.round((STICKER_WIDTH - qrSize) / 2);
+    let qrY = 34;
 
-    qrY = 396;
+    if (stickerStyle === 'full-logo') {
+      try {
+        const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
+        const maxLogoW = 638;
+        const maxLogoH = 122;
+        const ratio = Math.min(maxLogoW / bwLogo.naturalWidth, maxLogoH / bwLogo.naturalHeight);
+        const drawW = bwLogo.naturalWidth * ratio;
+        const drawH = bwLogo.naturalHeight * ratio;
+        const drawX = (STICKER_WIDTH - drawW) / 2;
+        ctx.drawImage(bwLogo, drawX, 34, drawW, drawH);
+      } catch {
+        ctx.fillStyle = '#000000';
+        ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 110);
+      }
+
+      const subtitleText = isEncuesta
+        ? 'Escanea y ayúdanos a mejorar'
+        : 'Escanea con tu celular y califica';
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 64px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(line1, STICKER_WIDTH / 2, 234);
+      ctx.fillText(line2, STICKER_WIDTH / 2, 302);
+
+      ctx.font = '700 37px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(subtitleText, STICKER_WIDTH / 2, 360);
+
+      qrY = 396;
+    }
+
+    const qrImg = await svgElementToImage(svgElement, qrSize);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+    ctx.imageSmoothingEnabled = true;
+
+    const label = `ID: ${asesor.codigoSlug}`;
+    const fontSize = label.length > 26 ? 24 : label.length > 20 ? 28 : 32;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#000000';
+    ctx.font = `800 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.fillText(label, STICKER_WIDTH / 2, stickerStyle === 'full-logo' ? 1106 : 728);
   }
-
-  // QR de 54mm x 54mm (638x638 px @ 300 DPI) con bordes nítidos sin suavizado gris
-  const qrImg = await svgElementToImage(svgElement, qrSize);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-  ctx.imageSmoothingEnabled = true;
-
-  // Texto ID en negro puro (#000000) y negrita para máxima nitidez térmica
-  const label = `ID: ${asesor.codigoSlug}`;
-  const fontSize = label.length > 26 ? 24 : label.length > 20 ? 28 : 32;
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#000000';
-  ctx.font = `800 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-  ctx.fillText(label, STICKER_WIDTH / 2, includeStickerHeader ? 1106 : 728);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -176,11 +197,11 @@ export async function renderQrCardToPngBlob({
   svgElement,
   format = 'card-9x11',
   includeDashedBorder = true,
-  includeStickerHeader = true,
+  stickerStyle = 'question-qr',
   logoSrc = '/images/logo-interelectricos.png',
 }: RenderQrCardOptions): Promise<Blob> {
   if (format === 'sticker-62mm') {
-    return renderQrStickerToPngBlob({ asesor, svgElement, includeStickerHeader });
+    return renderQrStickerToPngBlob({ asesor, svgElement, stickerStyle });
   }
   const canvas = document.createElement('canvas');
   canvas.width = CARD_WIDTH;
@@ -309,7 +330,7 @@ export async function downloadQrBatchZip(
   items: Array<{ asesor: QrPrintableTarget; svgElement: SVGSVGElement }>,
   includeDashedBorder = true,
   format: QrExportFormat = 'card-9x11',
-  includeStickerHeader = true
+  stickerStyle: StickerStyle = 'question-qr'
 ) {
   if (items.length === 0) return;
 
@@ -318,7 +339,7 @@ export async function downloadQrBatchZip(
       asesor: items[0].asesor,
       svgElement: items[0].svgElement,
       includeDashedBorder,
-      includeStickerHeader,
+      stickerStyle,
       format,
     });
     return;
@@ -331,7 +352,7 @@ export async function downloadQrBatchZip(
       asesor: item.asesor,
       svgElement: item.svgElement,
       includeDashedBorder,
-      includeStickerHeader,
+      stickerStyle,
       format,
     });
     const buffer = await pngBlob.arrayBuffer();

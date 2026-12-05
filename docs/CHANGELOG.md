@@ -13,6 +13,9 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
   * Validación automática contra la memoria de 15 días (`ie_gerencia_survey_cd`) en la ruta directa `/encuesta` para impedir envíos repetidos tanto si el cliente ya respondió desde `/encuesta` como desde el Paso 2 de `/calificar`, reservando el parámetro `?mode=test` para pruebas internas desde el panel administrativo.
 
 ### Mejorado
+* **Pegatina Térmica 62 mm Compacta (`Solo Pregunta + QR · 62 × 76 mm`) y Selector de 3 Estilos:**
+  * Nuevo estilo minimalista predeterminado para rollo térmico de 62 mm (`6,2 × 7,6 cm` / `732 × 898 px` a 300 DPI) compuesto únicamente por la pregunta principal en gran formato y el código QR de `55 × 55 mm` (`level="M"`), eliminando logotipo, subtítulo e identificador `ID` para ajustarse exactamente a las plantillas cortas de bodega (`6,2 × 7` / `6,2 × 8 cm`).
+  * Selector de 3 estilos en `/qr` y en el modal rápido: *Solo Pregunta + QR (`6.2 × 7.6 cm`)*, *Completa con Logo B/N (`6.2 × 10 cm`)* y *Solo QR + ID (`6.2 × 6.6 cm`)*.
 * **Tipografía Unificada (`Geist`) y Legibilidad del Panel Administrativo:**
   * Conexión de `--font-geist-sans` y `--font-geist-mono` en `globals.css` para garantizar una tipografía idéntica entre Windows, Android, Huawei e iOS.
   * Ajuste tipográfico moderado (+1 a +2 px) en filtros, tablas, tarjetas, comentarios del Buzón, sugerencias y controles del panel administrativo, y simplificación del encabezado superior (`AdminHeader.tsx`) eliminando el subtítulo redundante y los contadores numéricos del menú.
