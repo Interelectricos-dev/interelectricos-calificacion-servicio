@@ -156,43 +156,37 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
                 className={
                   isStickerMode
                     ? 'w-[78%] print:w-[78%] h-auto object-contain mb-1.5 print:mb-[1.5mm]'
-                    : 'h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm]'
+                    : 'h-10 w-auto object-contain print:h-[11.5mm] print:mb-[1.5mm]'
                 }
               />
             </>
           )}
           <div className={isStickerMode ? 'block w-full' : 'hidden print:block'}>
             <h3
-              className={`font-black tracking-tight ${
+              className={`font-black tracking-tight whitespace-nowrap ${
                 isStickerMode
-                  ? 'text-black leading-none whitespace-nowrap text-[15px] print:text-[12pt]'
+                  ? 'text-black leading-none text-[15px] print:text-[12pt]'
                   : 'text-slate-900 leading-tight text-[12.5pt]'
               }`}
             >
-              {isStickerMode
-                ? isPuntoAtencion
-                  ? '¿Cómo fue tu entrega hoy?'
-                  : '¿Cómo fue tu atención hoy?'
-                : isPuntoAtencion
-                ? '¿Cómo fue la entrega de tu pedido?'
+              {isPuntoAtencion
+                ? '¿Cómo fue tu entrega hoy?'
                 : '¿Cómo fue tu atención hoy?'}
             </h3>
             {!isStickerMode && (
-              <p className="leading-none mt-1 print:mt-[1.5mm] text-slate-600 font-semibold text-[9pt]">
-                {isPuntoAtencion
-                  ? 'Escanea con tu celular y califica tu entrega'
-                  : 'Escanea con tu celular y califica'}
+              <p className="leading-none mt-1 print:mt-[0.5mm] text-slate-600 font-semibold text-[9pt]">
+                Escanea con tu celular y califica
               </p>
             )}
           </div>
         </div>
 
-        {/* Contenedor QR (66mm en Ficha Carta o 58mm borde a borde en Pegatina 62mm) */}
+        {/* Contenedor QR (66mm simétrico en Ficha Carta o 58mm borde a borde en Pegatina 62mm) */}
         <div
           className={`bg-white flex flex-col items-center ${
             isStickerMode
               ? 'w-[220px] print:w-full p-0 rounded-none border-0'
-              : 'p-2 print:p-[2.5mm] rounded-xl border border-slate-200 shadow-2xs print:shadow-none print:border-slate-200'
+              : 'p-2.5 print:p-[2.5mm] rounded-xl border border-slate-200 shadow-2xs print:shadow-none print:border-slate-200'
           }`}
         >
           <QRCodeSVG
@@ -206,14 +200,9 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
             className={
               isStickerMode
                 ? 'w-full h-auto aspect-square print:w-[58mm] print:h-[58mm]'
-                : 'w-[196px] h-[196px] print:w-[66mm] print:h-[66mm]'
+                : 'w-[198px] h-[198px] print:w-[66mm] print:h-[66mm]'
             }
           />
-          {!isStickerMode && (
-            <span className="font-mono leading-none mt-1.5 print:mt-[1mm] text-[10px] print:text-[7.5pt] text-slate-600 font-semibold">
-              ID: {asesor.codigoSlug}
-            </span>
-          )}
         </div>
 
         {/* Nombre y Cargo (visible solo en pantalla, oculto al imprimir) */}

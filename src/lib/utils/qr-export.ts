@@ -231,18 +231,17 @@ export async function renderQrCardToPngBlob({
     ctx.restore();
   }
 
-  // 3. Logotipo corporativo centrado
+  // 3. Logotipo corporativo centrado (más amplio para resaltar "Artículos Eléctricos")
   try {
     const logoImg = await loadImage(logoSrc);
-    const maxLogoH = 98;
+    const maxLogoH = 136;
     const maxLogoW = 700;
     const ratio = Math.min(maxLogoW / logoImg.naturalWidth, maxLogoH / logoImg.naturalHeight);
     const drawW = logoImg.naturalWidth * ratio;
     const drawH = logoImg.naturalHeight * ratio;
     const drawX = (CARD_WIDTH - drawW) / 2;
-    ctx.drawImage(logoImg, drawX, 58, drawW, drawH);
+    ctx.drawImage(logoImg, drawX, 52, drawW, drawH);
   } catch {
-    // Fallback de texto si el logo no carga
     ctx.fillStyle = '#0F172A';
     ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
@@ -254,32 +253,29 @@ export async function renderQrCardToPngBlob({
   const titleText = isEncuesta
     ? '¡Tu opinión nos importa!'
     : isPunto
-    ? '¿Cómo fue la entrega de tu pedido?'
+    ? '¿Cómo fue tu entrega hoy?'
     : '¿Cómo fue tu atención hoy?';
   const subtitleText = isEncuesta
     ? 'Escanea y ayúdanos a mejorar'
-    : isPunto
-    ? 'Escanea con tu celular y califica tu entrega'
     : 'Escanea con tu celular y califica';
 
-  // 4. Título principal más grande y llamativo
+  // 4. Título principal en 1 línea uniforme para todos
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0F172A';
-  ctx.font = `900 ${isPunto ? 46 : 56}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-  ctx.fillText(titleText, CARD_WIDTH / 2, 222);
+  ctx.font = '900 56px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillText(titleText, CARD_WIDTH / 2, 248);
 
-  // 5. Subtítulo más legible
+  // 5. Subtítulo en 1 línea uniforme
   ctx.fillStyle = '#475569';
   ctx.font = '700 34px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText(subtitleText, CARD_WIDTH / 2, 268);
+  ctx.fillText(subtitleText, CARD_WIDTH / 2, 296);
 
-  // 6. Marco sutil del QR
-  const boxX = 91;
-  const boxY = 304;
-  const boxW = 881;
-  const boxH = 928;
+  // 6. Marco cuadrado y simétrico del QR (sin ID debajo)
+  const boxSize = 890;
+  const boxX = Math.round((CARD_WIDTH - boxSize) / 2);
+  const boxY = 342;
   ctx.save();
-  drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 32);
+  drawRoundedRect(ctx, boxX, boxY, boxSize, boxSize, 32);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
   ctx.strokeStyle = '#E2E8F0';
@@ -287,20 +283,14 @@ export async function renderQrCardToPngBlob({
   ctx.stroke();
   ctx.restore();
 
-  // 7. Código QR rasterizado desde SVG a alta resolución (790x790 px)
-  const qrSize = 790;
+  // 7. Código QR centrado simétricamente dentro del marco (810x810 px)
+  const qrSize = 810;
   const qrImg = await svgElementToImage(svgElement, qrSize);
-  const qrX = (CARD_WIDTH - qrSize) / 2;
-  const qrY = 336;
+  const qrX = Math.round((CARD_WIDTH - qrSize) / 2);
+  const qrY = boxY + Math.round((boxSize - qrSize) / 2);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
   ctx.imageSmoothingEnabled = true;
-
-  // 8. Identificador del asesor o punto debajo del QR
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#475569';
-  ctx.font = '700 28px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-  ctx.fillText(`ID: ${asesor.codigoSlug}`, CARD_WIDTH / 2, 1188);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

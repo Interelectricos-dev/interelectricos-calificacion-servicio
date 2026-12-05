@@ -576,39 +576,34 @@ export default function QrCenterPage() {
                           <img
                             src="/images/logo-interelectricos-light.png"
                             alt={ENV.companyName}
-                            className="object-contain h-7 mb-1 print:h-[8.5mm] print:mb-[1mm]"
+                            className="object-contain h-10 mb-1.5 print:h-[11.5mm] print:mb-[1.5mm]"
                           />
-                          <h3 className="font-black text-slate-900 tracking-tight leading-tight text-base print:text-[12.5pt]">
+                          <h3 className="font-black text-slate-900 tracking-tight leading-tight whitespace-nowrap text-[15px] print:text-[12.5pt]">
                             {isEncuesta
                               ? '¡Tu opinión nos importa!'
                               : isPunto
-                              ? '¿Cómo fue la entrega de tu pedido?'
+                              ? '¿Cómo fue tu entrega hoy?'
                               : '¿Cómo fue tu atención hoy?'}
                           </h3>
                           <p className="text-slate-600 font-semibold leading-tight text-xs mt-0.5 print:text-[9pt] print:mt-[0.5mm]">
                             {isEncuesta
                               ? 'Escanea y ayúdanos a mejorar'
-                              : isPunto
-                              ? 'Escanea con tu celular y califica tu entrega'
                               : 'Escanea con tu celular y califica'}
                           </p>
                         </div>
 
-                        {/* QR Vectorial Centrado (64mm x 64mm en impresión) */}
-                        <div className="p-2 print:p-[2mm] bg-white rounded-xl border border-slate-200/90 flex flex-col items-center">
+                        {/* QR Vectorial Centrado Simétrico (66mm x 66mm en impresión, sin ID) */}
+                        <div className="p-2.5 print:p-[2.5mm] bg-white rounded-xl border border-slate-200/90 flex items-center justify-center">
                           <QRCodeSVG
                             ref={(el) => {
                               svgRefs.current[item.id] = el;
                             }}
                             value={qrUrl}
-                            size={200}
+                            size={204}
                             level="H"
                             includeMargin={false}
-                            className="w-[196px] h-[196px] print:w-[64mm] print:h-[64mm]"
+                            className="w-[198px] h-[198px] print:w-[66mm] print:h-[66mm]"
                           />
-                          <span className="text-slate-600 font-mono font-semibold text-[10px] mt-1.5 print:text-[7.5pt] print:mt-[1.5mm] leading-none">
-                            ID: {item.codigoSlug}
-                          </span>
                         </div>
                       </div>
 
