@@ -33,9 +33,9 @@ export function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
         {/* Identidad Corporativa */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/logo-interelectricos.png"
+          src="/images/logo-interelectricos-light.png"
           alt={ENV.companyName}
-          className="h-9 w-auto object-contain mb-6"
+          className="h-11 w-auto object-contain mb-6"
         />
 
         <div className="w-full text-center mb-6">

@@ -151,7 +151,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={isStickerMode ? '/images/logo-interelectricos-bw.png' : '/images/logo-interelectricos.png'}
+                src={isStickerMode ? '/images/logo-interelectricos-sticker-bw.png' : '/images/logo-interelectricos-light.png'}
                 alt={ENV.companyName}
                 className={
                   isStickerMode

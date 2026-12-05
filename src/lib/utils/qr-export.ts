@@ -152,7 +152,7 @@ export async function renderQrStickerToPngBlob({
     // 1. Logo monocromático ocupando el 100% del ancho
     let logoHeight = 118;
     try {
-      const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
+      const bwLogo = await loadImage('/images/logo-interelectricos-sticker-bw.png');
       const ratio = STICKER_WIDTH / bwLogo.naturalWidth;
       logoHeight = Math.round(bwLogo.naturalHeight * ratio);
       ctx.drawImage(bwLogo, 0, 0, STICKER_WIDTH, logoHeight);
@@ -200,7 +200,7 @@ export async function renderQrCardToPngBlob({
   format = 'card-9x11',
   includeDashedBorder = true,
   stickerStyle = 'question-qr',
-  logoSrc = '/images/logo-interelectricos.png',
+  logoSrc = '/images/logo-interelectricos-light.png',
 }: RenderQrCardOptions): Promise<Blob> {
   if (format === 'sticker-62mm') {
     return renderQrStickerToPngBlob({ asesor, svgElement, stickerStyle });

@@ -496,7 +496,7 @@ export default function QrCenterPage() {
                           <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src="/images/logo-interelectricos-bw.png"
+                              src="/images/logo-interelectricos-sticker-bw.png"
                               alt={ENV.companyName}
                               className="w-full h-auto object-contain mb-1.5 print:mb-[1.5mm]"
                             />
@@ -574,7 +574,7 @@ export default function QrCenterPage() {
                         <div className="flex flex-col items-center w-full">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src="/images/logo-interelectricos.png"
+                            src="/images/logo-interelectricos-light.png"
                             alt={ENV.companyName}
                             className="object-contain h-7 mb-1 print:h-[8.5mm] print:mb-[1mm]"
                           />

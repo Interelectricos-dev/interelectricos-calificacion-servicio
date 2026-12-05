@@ -24,9 +24,9 @@ export default function CalificarPage() {
         <Link href="/" className="transition hover:opacity-95">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-interelectricos.png"
+            src="/images/logo-interelectricos-light.png"
             alt={ENV.companyName}
-            className="h-10 w-auto object-contain drop-shadow-xs"
+            className="h-11 w-auto object-contain drop-shadow-xs"
           />
         </Link>
       </header>

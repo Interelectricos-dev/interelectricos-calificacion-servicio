@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   title: "Intereléctricos | Calificación de Servicio al Cliente",
   description: "Califica la atención recibida en mostrador en Intereléctricos",
   icons: {
-    icon: "/images/logo-interelectricos.png",
-    apple: "/images/logo-interelectricos.png",
+    icon: "/images/logo-interelectricos-light.png",
+    apple: "/images/logo-interelectricos-light.png",
   },
 };
 
