@@ -17,9 +17,9 @@ export interface QrPrintableTarget {
 const CARD_WIDTH = 1063;          // 9.0 cm @ 300 DPI
 const CARD_HEIGHT = 1300;         // 11.0 cm @ 300 DPI
 const STICKER_WIDTH = 685;        // 5.8 cm (área imprimible neta de rollo 62 mm, sin márgenes extra)
-const STICKER_HEIGHT_COMPACT = 732;  // 6.2 cm @ 300 DPI (solo QR + ID, sin márgenes)
-const STICKER_HEIGHT_Q_ONLY = 780;   // 6.6 cm @ 300 DPI (Pregunta 1 línea + QR full-width, sin márgenes)
-const STICKER_HEIGHT_FULL = 1040;    // 8.8 cm @ 300 DPI (Logo B/N + Pregunta 1 línea + Subtítulo + QR + ID, sin márgenes)
+const STICKER_HEIGHT_COMPACT = 685;  // 5.8 cm @ 300 DPI (Solo QR, sin márgenes ni ID)
+const STICKER_HEIGHT_Q_ONLY = 780;   // 6.6 cm @ 300 DPI (Pregunta 1 línea + QR, sin márgenes ni ID)
+const STICKER_HEIGHT_FULL = 880;     // 7.45 cm @ 300 DPI (Logo B/N + Pregunta 1 línea + QR, sin subtítulo ni ID)
 
 export type QrExportFormat = 'card-9x11' | 'sticker-62mm';
 export type StickerStyle = 'question-qr' | 'full-logo' | 'qr-only';
@@ -143,60 +143,44 @@ export async function renderQrStickerToPngBlob({
     ctx.font = `900 ${titleFont}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
     ctx.fillText(singleLineTitle, STICKER_WIDTH / 2, 62);
 
-    // 2. QR de borde a borde debajo (y = 95 -> 780)
+    // 2. QR de borde a borde debajo
+    const qrImg = await svgElementToImage(svgElement, qrSize);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrImg, 0, height - qrSize, qrSize, qrSize);
+    ctx.imageSmoothingEnabled = true;
+  } else if (stickerStyle === 'full-logo') {
+    // 1. Logo monocromático ocupando el 100% del ancho
+    let logoHeight = 118;
+    try {
+      const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
+      const ratio = STICKER_WIDTH / bwLogo.naturalWidth;
+      logoHeight = Math.round(bwLogo.naturalHeight * ratio);
+      ctx.drawImage(bwLogo, 0, 0, STICKER_WIDTH, logoHeight);
+    } catch {
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 82);
+    }
+
+    // 2. Pregunta en 1 sola línea a todo el ancho (sin subtítulo)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#000000';
+    const titleFont = fitSingleLineFontSize(ctx, singleLineTitle, STICKER_WIDTH - 4, 54, '900');
+    ctx.font = `900 ${titleFont}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillText(singleLineTitle, STICKER_WIDTH / 2, logoHeight + 52);
+
+    // 3. QR ocupando el 100% del ancho (sin ID debajo)
     const qrImg = await svgElementToImage(svgElement, qrSize);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(qrImg, 0, height - qrSize, qrSize, qrSize);
     ctx.imageSmoothingEnabled = true;
   } else {
-    let qrY = 0;
-
-    if (stickerStyle === 'full-logo') {
-      // 1. Logo monocromático ocupando el 100% del ancho
-      try {
-        const bwLogo = await loadImage('/images/logo-interelectricos-bw.png');
-        const ratio = STICKER_WIDTH / bwLogo.naturalWidth;
-        const drawW = STICKER_WIDTH;
-        const drawH = Math.round(bwLogo.naturalHeight * ratio);
-        ctx.drawImage(bwLogo, 0, 0, drawW, drawH);
-      } catch {
-        ctx.fillStyle = '#000000';
-        ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 82);
-      }
-
-      // 2. Pregunta en 1 sola línea a todo el ancho
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#000000';
-      const titleFont = fitSingleLineFontSize(ctx, singleLineTitle, STICKER_WIDTH - 4, 54, '900');
-      ctx.font = `900 ${titleFont}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      ctx.fillText(singleLineTitle, STICKER_WIDTH / 2, 206);
-
-      // 3. Subtítulo en 1 sola línea a todo el ancho
-      const subtitleText = isEncuesta
-        ? 'Escanea y ayúdanos a mejorar'
-        : 'Escanea con tu celular y califica';
-      const subFont = fitSingleLineFontSize(ctx, subtitleText, STICKER_WIDTH - 4, 38, '700');
-      ctx.font = `700 ${subFont}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      ctx.fillText(subtitleText, STICKER_WIDTH / 2, 260);
-
-      qrY = 290;
-    }
-
-    // QR ocupando el 100% del ancho
+    // Solo QR (5.8 x 5.8 cm, sin ID ni márgenes)
     const qrImg = await svgElementToImage(svgElement, qrSize);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(qrImg, 0, qrY, qrSize, qrSize);
+    ctx.drawImage(qrImg, 0, 0, qrSize, qrSize);
     ctx.imageSmoothingEnabled = true;
-
-    // Texto ID en negro puro pegado debajo del QR
-    const label = `ID: ${asesor.codigoSlug}`;
-    const idFont = fitSingleLineFontSize(ctx, label, STICKER_WIDTH - 4, 34, '800');
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#000000';
-    ctx.font = `800 ${idFont}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-    ctx.fillText(label, STICKER_WIDTH / 2, qrY + qrSize + 40);
   }
 
   return new Promise<Blob>((resolve, reject) => {
