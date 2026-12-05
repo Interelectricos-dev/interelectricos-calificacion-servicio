@@ -149,18 +149,20 @@ export async function renderQrStickerToPngBlob({
     ctx.drawImage(qrImg, 0, height - qrSize, qrSize, qrSize);
     ctx.imageSmoothingEnabled = true;
   } else if (stickerStyle === 'full-logo') {
-    // 1. Logo monocromático ocupando el 100% del ancho
-    let logoHeight = 118;
+    // 1. Logo monocromático al ~78% del ancho (zona de respeto y jerarquía visual sobre el QR)
+    let logoHeight = 106;
+    const logoWidth = Math.round(STICKER_WIDTH * 0.78); // ~534 px (45 mm centrado dentro de 58 mm)
+    const logoX = Math.round((STICKER_WIDTH - logoWidth) / 2);
     try {
       const bwLogo = await loadImage('/images/logo-interelectricos-sticker-bw.png');
-      const ratio = STICKER_WIDTH / bwLogo.naturalWidth;
+      const ratio = logoWidth / bwLogo.naturalWidth;
       logoHeight = Math.round(bwLogo.naturalHeight * ratio);
-      ctx.drawImage(bwLogo, 0, 0, STICKER_WIDTH, logoHeight);
+      ctx.drawImage(bwLogo, logoX, 8, logoWidth, logoHeight);
     } catch {
       ctx.fillStyle = '#000000';
-      ctx.font = '900 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '900 40px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 82);
+      ctx.fillText('INTERELÉCTRICOS', STICKER_WIDTH / 2, 76);
     }
 
     // 2. Pregunta en 1 sola línea a todo el ancho (sin subtítulo)
@@ -168,7 +170,7 @@ export async function renderQrStickerToPngBlob({
     ctx.fillStyle = '#000000';
     const titleFont = fitSingleLineFontSize(ctx, singleLineTitle, STICKER_WIDTH - 4, 54, '900');
     ctx.font = `900 ${titleFont}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-    ctx.fillText(singleLineTitle, STICKER_WIDTH / 2, logoHeight + 52);
+    ctx.fillText(singleLineTitle, STICKER_WIDTH / 2, logoHeight + 62);
 
     // 3. QR ocupando el 100% del ancho (sin ID debajo)
     const qrImg = await svgElementToImage(svgElement, qrSize);

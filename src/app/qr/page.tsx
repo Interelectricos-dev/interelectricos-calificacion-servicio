@@ -498,7 +498,7 @@ export default function QrCenterPage() {
                             <img
                               src="/images/logo-interelectricos-sticker-bw.png"
                               alt={ENV.companyName}
-                              className="w-full h-auto object-contain mb-1.5 print:mb-[1.5mm]"
+                              className="w-[78%] h-auto object-contain mb-1.5 print:mb-[1.5mm]"
                             />
                           </>
                         )}

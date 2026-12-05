@@ -155,7 +155,7 @@ export function QuickQrModal({ asesor, onClose }: QuickQrModalProps) {
                 alt={ENV.companyName}
                 className={
                   isStickerMode
-                    ? 'w-[220px] print:w-full h-auto object-contain mb-1.5 print:mb-[1.5mm]'
+                    ? 'w-[78%] print:w-[78%] h-auto object-contain mb-1.5 print:mb-[1.5mm]'
                     : 'h-8 w-auto object-contain print:h-[8.5mm] print:mb-[1mm]'
                 }
               />
