@@ -1,8 +1,12 @@
 'use client';
 
-import React, { useEffect, useState, useTransition, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Asesor, asesorService } from '@/modules/asesores';
+import { Asesor } from '@/modules/asesores';
+import {
+  fetchAdminDataset,
+  getCachedAdminDataset,
+} from '@/lib/cache/admin-data-store';
 import { adminAuthService } from '@/modules/auth/auth.service';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -26,6 +30,8 @@ import {
   Loader2,
   Sticker,
   FileText,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 const ENCUESTA_QR_ITEM: QrPrintableTarget = {
@@ -56,7 +62,9 @@ export default function QrCenterPage() {
   const [baseUrl, setBaseUrl] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const svgRefs = useRef<Record<string, SVGSVGElement | null>>({});
-  const [, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const isDbLive = isSupabaseConfigured();
   const isStickerMode = exportFormat === 'sticker-62mm';
@@ -78,17 +86,40 @@ export default function QrCenterPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const loadData = useCallback(async (forceRefresh = false) => {
+    const cached = !forceRefresh ? getCachedAdminDataset() : null;
+    if (cached) {
+      setAsesores(cached.asesores.filter((a) => a.activo));
+      setIsLoading(false);
+      setLoadError(null);
+      return;
+    }
+
+    if (forceRefresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    setLoadError(null);
+
+    try {
+      const dataset = await fetchAdminDataset(forceRefresh);
+      setAsesores(dataset.asesores.filter((a) => a.activo));
+    } catch {
+      setLoadError(
+        'No se pudieron cargar los códigos QR desde la base de datos. Intenta de nuevo.'
+      );
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (isAuthenticated) {
-      asesorService.getAllAsesores().then((data) => {
-        startTransition(() => {
-          setAsesores(data);
-          // Todos desmarcados por defecto para que el usuario elija exactamente los que necesita
-          setSelectedIds([]);
-        });
-      });
+      void loadData(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, loadData]);
 
   const printableTargets: QrPrintableTarget[] = useMemo(() => {
     return [...asesores, ENCUESTA_QR_ITEM];
@@ -222,6 +253,16 @@ export default function QrCenterPage() {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
+              onClick={() => void loadData(true)}
+              disabled={isLoading || isRefreshing}
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-xs disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Actualizando...' : 'Actualizar'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleDownloadBatch}
               disabled={itemsToPrint.length === 0 || isExportingBatch}
               className={`px-4 py-2.5 text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer ${
@@ -274,6 +315,22 @@ export default function QrCenterPage() {
         </div>
 
         {/* Selector de Modo de Impresión / Exportación (Ficha Carta 9x11 vs Pegatina 62mm) */}
+        {loadError && (
+          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+            <div className="flex items-center gap-2.5 text-sm text-red-700">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{loadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadData(true)}
+              className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition self-start sm:self-auto cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
         <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs mb-4 inline-flex flex-wrap gap-1.5 print:hidden">
           <button
             type="button"
@@ -316,7 +373,9 @@ export default function QrCenterPage() {
               className="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 flex items-center justify-between transition cursor-pointer text-left"
             >
               <span className="truncate">
-                {selectedIds.length === 0
+                {isLoading && asesores.length === 0
+                  ? 'Cargando asesores y códigos QR...'
+                  : selectedIds.length === 0
                   ? 'Selecciona uno o más códigos QR...'
                   : selectedIds.length === printableTargets.length
                   ? 'Todos seleccionados'

@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useEffect, useState, useTransition, useMemo } from 'react';
-import { Asesor, asesorService } from '@/modules/asesores';
-import { Calificacion, calificacionService } from '@/modules/calificaciones';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Asesor } from '@/modules/asesores';
+import { Calificacion } from '@/modules/calificaciones';
 import { EncuestaExperiencia, encuestaService } from '@/modules/encuestas';
+import {
+  fetchAdminDataset,
+  getCachedAdminDataset,
+} from '@/lib/cache/admin-data-store';
 import {
   analiticaService,
   FiltrosAnalitica,
@@ -26,7 +31,9 @@ export default function AdminDashboardPage() {
   const [asesores, setAsesores] = useState<Asesor[]>([]);
   const [calificaciones, setCalificaciones] = useState<Calificacion[]>([]);
   const [encuestas, setEncuestas] = useState<EncuestaExperiencia[]>([]);
-  const [, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Filtros dimensionales y temporales
   const [filtros, setFiltros] = useState<FiltrosAnalitica>({
@@ -44,25 +51,45 @@ export default function AdminDashboardPage() {
     setIsAuthenticated(adminAuthService.isAuthenticated());
   }, []);
 
-  // Cargar datos
-  const loadData = () => {
-    startTransition(async () => {
-      const [asesoresData, calificacionesData, encuestasData] = await Promise.all([
-        asesorService.getAllAsesores(true),
-        calificacionService.getAllCalificaciones(),
-        encuestaService.getAllEncuestas(),
-      ]);
-      setAsesores(asesoresData);
-      setCalificaciones(calificacionesData);
-      setEncuestas(encuestasData);
-    });
-  };
+  // Cargar datos usando caché compartida en memoria y reintento en caso de error
+  const loadData = useCallback(async (forceRefresh = false) => {
+    const cached = !forceRefresh ? getCachedAdminDataset() : null;
+    if (cached) {
+      setAsesores(cached.asesores);
+      setCalificaciones(cached.calificaciones);
+      setEncuestas(cached.encuestas);
+      setIsLoading(false);
+      setLoadError(null);
+      return;
+    }
+
+    if (forceRefresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    setLoadError(null);
+
+    try {
+      const dataset = await fetchAdminDataset(forceRefresh);
+      setAsesores(dataset.asesores);
+      setCalificaciones(dataset.calificaciones);
+      setEncuestas(dataset.encuestas);
+    } catch {
+      setLoadError(
+        'No se pudieron cargar los datos desde la base de datos. Verifica tu conexión e intenta de nuevo.'
+      );
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
-      loadData();
+      void loadData(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, loadData]);
 
   const handleLogout = () => {
     adminAuthService.logout();
@@ -125,14 +152,48 @@ export default function AdminDashboardPage() {
 
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1">
         {/* Título de la Sección Ejecutiva */}
-        <div className="mb-5">
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Dashboard Ejecutivo de Calidad
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Analítica de satisfacción, rendimiento de asesores y puntos de atención (mostrador y ventanilla).
-          </p>
+        <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+              Dashboard Ejecutivo de Calidad
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Analítica de satisfacción, rendimiento de asesores y puntos de atención (mostrador y ventanilla).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadData(true)}
+            disabled={isLoading || isRefreshing}
+            className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 transition shadow-xs cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            {isRefreshing ? 'Actualizando...' : 'Actualizar datos'}
+          </button>
         </div>
+
+        {loadError && (
+          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm text-red-700">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{loadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadData(true)}
+              className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition self-start sm:self-auto cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {isLoading && calificaciones.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-sm text-slate-500 mb-6">
+            Cargando métricas y registros de calidad...
+          </div>
+        ) : (
+          <>
 
         {/* Barra de Filtros por Año, Mes, Asesor y Calificación */}
         <DashboardFiltersBar
@@ -171,6 +232,8 @@ export default function AdminDashboardPage() {
 
         {/* Sección Gerencial: Encuesta de Experiencia (NPS, Motivos y Productos Faltantes) */}
         <ExperienceInsightsSection resumen={resumenEncuestas} />
+          </>
+        )}
       </main>
     </div>
   );

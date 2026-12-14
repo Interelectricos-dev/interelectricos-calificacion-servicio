@@ -1,9 +1,13 @@
 'use client';
 
-import React, { useEffect, useState, useTransition, useMemo } from 'react';
-import { Asesor, asesorService, TipoAtencion } from '@/modules/asesores';
-import { Calificacion, calificacionService } from '@/modules/calificaciones';
-import { EncuestaExperiencia, encuestaService } from '@/modules/encuestas';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Asesor, TipoAtencion } from '@/modules/asesores';
+import { Calificacion } from '@/modules/calificaciones';
+import { EncuestaExperiencia } from '@/modules/encuestas';
+import {
+  fetchAdminDataset,
+  getCachedAdminDataset,
+} from '@/lib/cache/admin-data-store';
 import { adminAuthService } from '@/modules/auth/auth.service';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -21,6 +25,8 @@ import {
   Layers,
   PackageCheck,
   ClipboardList,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 function getInitials(name?: string | null): string {
@@ -45,7 +51,9 @@ export default function BuzonPage() {
   const [fechaDesde, setFechaDesde] = useState<string>('');
   const [fechaHasta, setFechaHasta] = useState<string>('');
 
-  const [, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const isDbLive = isSupabaseConfigured();
 
@@ -59,24 +67,44 @@ export default function BuzonPage() {
     }
   }, []);
 
-  const loadData = () => {
-    startTransition(async () => {
-      const [asesoresData, calificacionesData, encuestasData] = await Promise.all([
-        asesorService.getAllAsesores(true),
-        calificacionService.getAllCalificaciones(),
-        encuestaService.getAllEncuestas(),
-      ]);
-      setAsesores(asesoresData);
-      setCalificaciones(calificacionesData);
-      setEncuestas(encuestasData);
-    });
-  };
+  const loadData = useCallback(async (forceRefresh = false) => {
+    const cached = !forceRefresh ? getCachedAdminDataset() : null;
+    if (cached) {
+      setAsesores(cached.asesores);
+      setCalificaciones(cached.calificaciones);
+      setEncuestas(cached.encuestas);
+      setIsLoading(false);
+      setLoadError(null);
+      return;
+    }
+
+    if (forceRefresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    setLoadError(null);
+
+    try {
+      const dataset = await fetchAdminDataset(forceRefresh);
+      setAsesores(dataset.asesores);
+      setCalificaciones(dataset.calificaciones);
+      setEncuestas(dataset.encuestas);
+    } catch {
+      setLoadError(
+        'No se pudo cargar el buzón desde la base de datos. Intenta de nuevo.'
+      );
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
-      loadData();
+      void loadData(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, loadData]);
 
   const handleLogout = () => {
     adminAuthService.logout();
@@ -215,16 +243,43 @@ export default function BuzonPage() {
             </p>
           </div>
 
-          {activeTab === 'calificaciones' && (
+          <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={handleExportCSV}
-              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
+              type="button"
+              onClick={() => void loadData(true)}
+              disabled={isLoading || isRefreshing}
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-xs disabled:opacity-60 cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[#f2e205]" />
-              <span>Exportar CSV ({filteredCalificaciones.length})</span>
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Actualizando...' : 'Actualizar'}</span>
             </button>
-          )}
+            {activeTab === 'calificaciones' && (
+              <button
+                onClick={handleExportCSV}
+                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
+              >
+                <Download className="w-4 h-4 text-[#f2e205]" />
+                <span>Exportar CSV ({filteredCalificaciones.length})</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {loadError && (
+          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm text-red-700">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{loadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadData(true)}
+              className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition self-start sm:self-auto cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
 
         {/* Selector de Pestañas */}
         <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs mb-5 inline-flex flex-wrap gap-1.5">
@@ -434,7 +489,11 @@ export default function BuzonPage() {
 
         {/* Listado de Opiniones */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs">
-          {filteredCalificaciones.length === 0 ? (
+          {isLoading && calificaciones.length === 0 ? (
+            <div className="py-16 text-center text-slate-500 text-sm">
+              Cargando opiniones y respuestas del buzón...
+            </div>
+          ) : filteredCalificaciones.length === 0 ? (
             <div className="py-16 text-center text-slate-400">
               <MessageSquare className="w-12 h-12 mx-auto text-slate-300 mb-3" />
               <p className="text-sm font-bold text-slate-700">No se encontraron opiniones</p>

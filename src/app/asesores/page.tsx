@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useEffect, useState, useTransition, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Asesor, asesorService, TipoAtencion } from '@/modules/asesores';
-import { Calificacion, calificacionService } from '@/modules/calificaciones';
+import { Calificacion } from '@/modules/calificaciones';
+import {
+  fetchAdminDataset,
+  getCachedAdminDataset,
+  invalidateAdminDatasetCache,
+} from '@/lib/cache/admin-data-store';
 import { metricasService } from '@/modules/metricas/metricas.service';
 import { adminAuthService } from '@/modules/auth/auth.service';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
@@ -25,6 +30,8 @@ import {
   Zap,
   PackageCheck,
   Layers,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 function getInitials(name?: string | null): string {
@@ -44,7 +51,9 @@ export default function AsesoresPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingAsesor, setEditingAsesor] = useState<Asesor | null>(null);
   const [qrModalAsesor, setQrModalAsesor] = useState<Asesor | null>(null);
-  const [, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const isDbLive = isSupabaseConfigured();
 
@@ -52,22 +61,47 @@ export default function AsesoresPage() {
     setIsAuthenticated(adminAuthService.isAuthenticated());
   }, []);
 
-  const loadData = () => {
-    startTransition(async () => {
-      const [asesoresData, calificacionesData] = await Promise.all([
-        asesorService.getAllAsesores(true),
-        calificacionService.getAllCalificaciones(),
-      ]);
-      setAsesores(asesoresData);
-      setCalificaciones(calificacionesData);
-    });
-  };
+  const loadData = useCallback(async (forceRefresh = false) => {
+    const cached = !forceRefresh ? getCachedAdminDataset() : null;
+    if (cached) {
+      setAsesores(cached.asesores);
+      setCalificaciones(cached.calificaciones);
+      setIsLoading(false);
+      setLoadError(null);
+      return;
+    }
+
+    if (forceRefresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    setLoadError(null);
+
+    try {
+      const dataset = await fetchAdminDataset(forceRefresh);
+      setAsesores(dataset.asesores);
+      setCalificaciones(dataset.calificaciones);
+    } catch {
+      setLoadError(
+        'No se pudieron cargar los asesores desde la base de datos. Intenta de nuevo.'
+      );
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  const refreshAfterMutation = useCallback(() => {
+    invalidateAdminDatasetCache();
+    void loadData(true);
+  }, [loadData]);
 
   useEffect(() => {
     if (isAuthenticated) {
-      loadData();
+      void loadData(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, loadData]);
 
   const handleLogout = () => {
     adminAuthService.logout();
@@ -84,7 +118,7 @@ export default function AsesoresPage() {
 
     try {
       await asesorService.toggleAsesorStatus(asesor.id, nuevoEstado);
-      loadData();
+      refreshAfterMutation();
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Error al actualizar asesor');
     }
@@ -139,14 +173,41 @@ export default function AsesoresPage() {
             </p>
           </div>
 
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="px-4 py-2.5 bg-[#f2e205] hover:bg-[#e5d604] active:scale-95 text-slate-950 text-sm font-black rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>+ Nuevo Asesor / Punto</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => void loadData(true)}
+              disabled={isLoading || isRefreshing}
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-xs disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Actualizando...' : 'Actualizar'}</span>
+            </button>
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="px-4 py-2.5 bg-[#f2e205] hover:bg-[#e5d604] active:scale-95 text-slate-950 text-sm font-black rounded-xl flex items-center justify-center gap-2 transition shadow-xs cursor-pointer shrink-0"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>+ Nuevo Asesor / Punto</span>
+            </button>
+          </div>
         </div>
+
+        {loadError && (
+          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm text-red-700">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{loadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadData(true)}
+              className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition self-start sm:self-auto cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
 
         {/* Barra de Búsqueda y Filtro de Estado */}
         <div className="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs mb-5 flex flex-col sm:flex-row items-center gap-2.5">
@@ -192,7 +253,11 @@ export default function AsesoresPage() {
 
         {/* Tabla de Asesores */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-          {filteredAsesores.length === 0 ? (
+          {isLoading && asesores.length === 0 ? (
+            <div className="py-16 text-center text-slate-500 text-sm px-4">
+              Cargando asesores y puntos de atención...
+            </div>
+          ) : filteredAsesores.length === 0 ? (
             <div className="py-16 text-center text-slate-400 px-4">
               <Users className="w-12 h-12 mx-auto text-slate-300 mb-3" />
               <p className="text-sm font-bold text-slate-700">No se encontraron asesores</p>
@@ -436,14 +501,14 @@ export default function AsesoresPage() {
       <CreateAsesorModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onCreated={loadData}
+        onCreated={refreshAfterMutation}
       />
 
       <EditAsesorModal
         asesor={editingAsesor}
         isOpen={Boolean(editingAsesor)}
         onClose={() => setEditingAsesor(null)}
-        onUpdated={loadData}
+        onUpdated={refreshAfterMutation}
       />
 
       <QuickQrModal

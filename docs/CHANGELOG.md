@@ -5,6 +5,19 @@ Todos los cambios notables, mejoras y correcciones realizadas en este proyecto e
 
 ---
 
+## [2.7.0] - 2026-12-14
+### Agregado
+* **Caché Compartida en Memoria y Deduplicación de Peticiones (`src/lib/cache/admin-data-store.ts`):**
+  * Almacén cliente con TTL de 60 segundos y deduplicación de promesas en vuelo para evitar re-consultas repetidas a Supabase al navegar entre `Métricas` (`/`), `Asesores` (`/asesores`), `Buzón` (`/buzon`) y `Fichas QR` (`/qr`), con invalidación automática tras crear, editar o cambiar el estado de un asesor.
+* **Indicadores de Carga, Botón de Actualización Manual y Reintento en Error:**
+  * Incorporación de estados explícitos `isLoading`, `isRefreshing`, botón *Actualizar* y banner de error con botón *Reintentar* en `/`, `/asesores`, `/buzon` y `/qr`, eliminando pantallas aparentemente vacías o "pegadas" ante arranques en frío de Supabase o cortes de red.
+
+### Corregido
+* **Estabilidad de Navegación entre Menús en Vercel (`next.config.ts`):**
+  * Eliminación de la bandera experimental `partialPrefetching: true` para prevenir errores de fragmentos (*chunks*) obsoletos al navegar entre pestañas tras un despliegue nuevo en producción.
+
+---
+
 ## [2.6.0] - 2026-12-03
 ### Agregado
 * **Código QR Independiente para Encuesta de Experiencia (`/encuesta`) en `/qr`:**
